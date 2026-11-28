@@ -1,4 +1,5 @@
 #pragma once
+#include "Math/Vector2.h"
 #include "SDL3/SDL_video.h"
 #include <functional>
 #include <string>
@@ -35,6 +36,9 @@ namespace xse {
 
             void SetTitle(const std::string& title);
             const std::string GetTitle();
+
+            void SetSize(const Vector2& size);
+            Vector2 GetSize() const;
 
             inline SDL_Window& GetHandle() { return *m_Handle; };
     };

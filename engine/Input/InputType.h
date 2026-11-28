@@ -1,4 +1,5 @@
 #pragma once
+#include "SDL3/SDL_mouse.h"
 #include "SDL3/SDL_scancode.h"
 #include <cstdint>
 
@@ -38,5 +39,14 @@ namespace xse {
 
         LeftShift = SDL_SCANCODE_LSHIFT, LeftControl = SDL_SCANCODE_LCTRL, LeftAlt = SDL_SCANCODE_LALT, LeftSuper = SDL_SCANCODE_LGUI,
         RightShift = SDL_SCANCODE_RSHIFT, RightControl = SDL_SCANCODE_RCTRL, RightAlt = SDL_SCANCODE_RALT, RightSuper = SDL_SCANCODE_RGUI
+    };
+
+    enum class MouseButton {
+        LEFT = SDL_BUTTON_LEFT,
+        MIDDLE = SDL_BUTTON_MIDDLE,
+        RIGHT = SDL_BUTTON_RIGHT,
+
+        X1 = SDL_BUTTON_X1,
+        X2 = SDL_BUTTON_X2
     };
 }
