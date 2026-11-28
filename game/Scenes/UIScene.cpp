@@ -39,7 +39,7 @@ namespace game {
             xse::Vector2 pos = m_PlayerData.position;
 
             if (e.GetKey() == xse::KeyCode::K) {
-                if ((pos.x < 320 && pos.y < 180) && (pos.x > 0 && pos.y > 0)) {
+                if (pos >= m_PlayerData.position && pos <= m_PlayerData.position+m_PlayerData.size) {
                     e.SetHandled(true);
                 }
             }

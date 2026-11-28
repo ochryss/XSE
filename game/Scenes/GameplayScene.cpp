@@ -7,8 +7,6 @@
 #include "Input/InputType.h"
 #include "Math/Vector2.h"
 #include "Utils/InputHelper.h"
-#include <iostream>
-#include <string>
 #include "GameplayScene.h"
 
 namespace game {
