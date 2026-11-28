@@ -6,8 +6,6 @@ namespace xse {
     class Event;
 
     class Input {
-        private:
-            static Vector2 MouseToLogical(Vector2 position);
         public:
             static bool IsKeyPressed(KeyCode key);
             static bool WasKeyPressed(KeyCode key);
