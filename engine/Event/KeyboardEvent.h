@@ -1,6 +1,6 @@
 #pragma once
 #include "Event.h"
-#include "Input/KeyCode.h"
+#include "Input/InputType.h"
 
 namespace xse {
     class KeyPressEvent : public Event {

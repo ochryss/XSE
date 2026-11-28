@@ -28,6 +28,7 @@ namespace xse {
             static void Clear();
 
             static void SetLogicalSize(Vector2 size);
+            static Vector2 ScreenToLogical(Vector2 position);
             static Vector2 GetLogicalSize();
 
             static void DrawLine(Vector2 from, Vector2 to, Color color = Colors::White);

@@ -49,6 +49,16 @@ namespace xse {
         SDL_SetRenderLogicalPresentation(m_Handle, size.x, size.y, SDL_LOGICAL_PRESENTATION_LETTERBOX);
     }
 
+    Vector2 Renderer::ScreenToLogical(Vector2 position) {
+        Vector2 windowSize = m_Window->GetSize();
+        Vector2 logicalSize = m_Config.logicalSize;
+
+        return {
+            position.x * (logicalSize.x / windowSize.x),
+            position.y * (logicalSize.y / windowSize.y)
+        };
+    }
+
     Vector2 Renderer::GetLogicalSize() {
         return m_Config.logicalSize;
     }

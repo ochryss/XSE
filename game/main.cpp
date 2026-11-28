@@ -1,5 +1,6 @@
 #include "Core/Application.h"
 #include "Data/Data.h"
+#include "Event/WindowEvent.h"
 #include "Scene/SceneManager.h"
 #include "Scenes/GameplayScene.h"
 #include "Scenes/UIScene.h"
@@ -23,6 +24,14 @@ namespace game {
 
                 director.PushScene<GameplayScene>(*m_PlayerData);
                 director.PushScene<UIScene>(*m_PlayerData);
+            }
+
+            void OnEvent(Event &event) override {
+                EventDispatcher dispatcher(event);
+
+                dispatcher.Dispatch<WindowCloseEvent>([this](WindowCloseEvent& e) {
+                    Terminate();
+                });
             }
     };
 }

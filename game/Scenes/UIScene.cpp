@@ -5,6 +5,7 @@
 #include "Event/KeyboardEvent.h"
 #include "Graphics/Renderer.h"
 #include "Math/Vector2.h"
+#include <string>
 
 namespace game {
     UIScene::UIScene(PlayerData& playerData)
@@ -17,11 +18,14 @@ namespace game {
             int fps = 1/realDT;
             float mspf = std::round(realDT*1000.0f);
 
+            xse::Vector2 logicalSize = xse::Renderer::GetLogicalSize();
+
             xse::Renderer::DrawDebug({0, 0}, "Position: " + m_PlayerData.position.ToString());
+            xse::Renderer::DrawDebug({0, 10}, "Viewport: " + logicalSize.ToString());
             
-            xse::Renderer::DrawDebug({0, 20}, "FPS: " + std::to_string(fps));
-            xse::Renderer::DrawDebug({0, 30}, "MsPF: " + std::to_string(mspf) + "ms");
-            xse::Renderer::DrawDebug({0, 40}, "TimeScale: " + std::to_string(timeScale) + "x");
+            xse::Renderer::DrawDebug({0, 30}, "FPS: " + std::to_string(fps));
+            xse::Renderer::DrawDebug({0, 40}, "MsPF: " + std::to_string(mspf) + "ms");
+            xse::Renderer::DrawDebug({0, 50}, "TimeScale: " + std::to_string(timeScale) + "x");
     }
 
     // Test for Event Handling
@@ -29,21 +33,16 @@ namespace game {
     // player is within bounds, allowing GameplayScene to only consider
     // the Event when it is not within bounds.
     void UIScene::OnEvent(xse::Event& event) {
-        switch (event.GetEventType()) {
-            case xse::EventType::KEY_RELEASE: {
-                auto e = static_cast<xse::KeyReleaseEvent&>(event);
-                xse::KeyCode key = e.GetKey();
-                xse::Vector2 pos = m_PlayerData.position;
+        xse::EventDispatcher dispatcher(event);
 
-                if (key == xse::KeyCode::K) {
-                    if ((pos.x < 320 && pos.y < 180) && (pos.x > 0 && pos.y > 0)) {
-                        event.SetHandled(true);
-                    }
+        dispatcher.Dispatch<xse::KeyReleaseEvent>([this](xse::KeyReleaseEvent& e) {
+            xse::Vector2 pos = m_PlayerData.position;
+
+            if (e.GetKey() == xse::KeyCode::K) {
+                if ((pos.x < 320 && pos.y < 180) && (pos.x > 0 && pos.y > 0)) {
+                    e.SetHandled(true);
                 }
-
-                break;
             }
-            default: break;
-        }
+        });
     }
 }

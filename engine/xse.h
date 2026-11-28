@@ -11,7 +11,7 @@
 #include "Math/Color.h"
 
 #include "Input/Input.h"
-#include "Input/KeyCode.h"
+#include "Input/InputType.h"
 
 #include "Scene/Scene.h"
 #include "Scene/SceneManager.h"
