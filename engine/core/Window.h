@@ -37,8 +37,8 @@ namespace xse {
             void SetTitle(const std::string& title);
             const std::string GetTitle();
 
-            void SetSize(const Vector2& size);
-            Vector2 GetSize() const;
+            void SetSize(const Vector2i& size);
+            Vector2i GetSize() const;
 
             inline SDL_Window& GetHandle() { return *m_Handle; };
     };

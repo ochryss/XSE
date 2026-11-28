@@ -45,8 +45,8 @@ namespace game {
             if (e.GetButton() != xse::MouseButton::LEFT) return;
             xse::Vector2 mousePos = xse::Input::GetMousePosition();
 
-            bool leftTopCorner = mousePos.x >= m_PlayerData.position.x && mousePos.y >= m_PlayerData.position.y;
-            bool rightBotCorner = mousePos.x <= m_PlayerData.position.x+m_PlayerData.size.x && mousePos.y <= m_PlayerData.position.y+m_PlayerData.size.y;
+            bool leftTopCorner = mousePos >= m_PlayerData.position;
+            bool rightBotCorner = mousePos <= m_PlayerData.position+m_PlayerData.size;
 
             if (leftTopCorner && rightBotCorner) {
                 m_Holding = true;

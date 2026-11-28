@@ -51,15 +51,15 @@ namespace xse {
         return m_Specification.title;
     }
 
-    void Window::SetSize(const Vector2 &size) {
+    void Window::SetSize(const Vector2i &size) {
         m_Specification.width = size.x;
         m_Specification.height = size.y;
 
         SDL_SetWindowSize(m_Handle, size.x, size.y);
     }
 
-    Vector2 Window::GetSize() const {
-        return Vector2(m_Specification.width, m_Specification.height);
+    Vector2i Window::GetSize() const {
+        return {m_Specification.width, m_Specification.height};
     }
     
     void Window::SetEventCallback(const EventCallbackFunc &callback) {

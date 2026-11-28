@@ -36,3 +36,4 @@ namespace xse {
             static void DrawRect(Vector2 pos, Vector2 size, Color color = Colors::White);
     };
 }
+

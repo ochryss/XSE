@@ -10,6 +10,7 @@ namespace xse {
     RendererConfig Renderer::m_Config{};
 
     void Renderer::Initialize(Window* window, const RendererConfig& config) {
+        m_Window = window;
         m_Handle = SDL_CreateRenderer(&window->GetHandle(), NULL);
         assert(m_Handle);
 
@@ -50,7 +51,7 @@ namespace xse {
     }
 
     Vector2 Renderer::ScreenToLogical(Vector2 position) {
-        Vector2 windowSize = m_Window->GetSize();
+        Vector2i windowSize = m_Window->GetSize();
         Vector2 logicalSize = m_Config.logicalSize;
 
         return {
