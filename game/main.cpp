@@ -1,29 +1,37 @@
-#include "Core/Application.h"
-#include "Data/Data.h"
-#include "Event/WindowEvent.h"
-#include "Scene/SceneManager.h"
-#include "Scenes/GameplayScene.h"
-#include "Scenes/UIScene.h"
+#include "Data/PlayerComponent.h"
 #include "XSE.h"
-#include <cmath>
-#include <iostream>
+
+#include "Data/Data.h"
+#include "Data/DebugComponent.h"
+#include "Data/PlayerComponent.h"
+//#include "Scenes/GameplayScene.h"
+//#include "Scenes/UIScene.h"
 #include <string>
 using namespace xse;
 
 namespace game {
     class GameTest : public Application {
         private:
-            PlayerData* m_PlayerData;
+            PlayerData* m_PSceneData;
 
         public:
             GameTest(ApplicationSpecification spec) : Application(spec) {}
 
             void OnInitialization() override {
-                SceneManager& director = Application::Get().GetSceneManager();
-                m_PlayerData = new PlayerData({144, 74}, {16, 16});
+                //SceneManager& director = Application::Get().GetSceneManager();
+                Director* director = GetDirector();
+                m_PSceneData = new PlayerData({144, 74}, {16, 16}, 0);
 
-                director.PushScene<GameplayScene>(*m_PlayerData);
-                director.PushScene<UIScene>(*m_PlayerData);
+                Scene* scene = director->CreateScene("ECS TEST", 2);
+                Entity* pScene = scene->CreateEntity();
+                scene->CreateComponent<PlayerComponent>(pScene, m_PSceneData);
+
+                Scene* debugScene = director->CreateScene("DEBUG SCENE", 1);
+                debugScene->Create<DebugComponent>(m_PSceneData);
+                debugScene->hidden = true;
+
+                // director.PushScene<GameplayScene>(*m_PSceneData);
+                // director.PushScene<UIScene>(*m_PSceneData);
             }
 
             void OnEvent(Event &event) override {

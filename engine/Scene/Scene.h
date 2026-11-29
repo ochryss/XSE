@@ -1,25 +1,46 @@
 #pragma once
+#include <string>
+#include <vector>
 
 namespace xse {
-    class Event;
+    class Entity;
+    class Component;
+    class Director;
 
     class Scene {
         private:
-            // Assure Scene can't be copied
             Scene& operator=(const Scene& rhs);
             Scene(const Scene& rhs);
 
-            // Represents Priority on Update or Event actions
-            // and Depth on Render action.
-            double m_SortDepth;
         public:
-            explicit Scene(double sortDepth = 0.0) : m_SortDepth(sortDepth) {}
-            virtual ~Scene() = default;
+            Director* director;
 
-            double GetSortDepth() const { return m_SortDepth; }
+            std::vector<Entity*> Entities;
+            std::vector<Component*>* ComponentLists;
 
-            virtual void OnUpdate(float deltaTime) {};
-            virtual void OnRender(float deltaTime) {};
-            virtual void OnEvent(Event& event) {};
+            double SortDepth;
+
+            std::string name;
+            bool paused = false;
+            bool hidden = false;
+        
+        public:
+            Scene();
+            ~Scene();
+
+            Entity* CreateEntity();
+
+            template<typename T, typename... Params>
+            T* CreateComponent(Entity* owner, Params&&... args);
+
+            template<typename T, typename... Params>
+            T* Create(Params&&... args);
+
+            void always_update();
+            void update();
+
+            void render(double deltaTime);
     };
 }
+
+#include "SceneTemplateImpl.h"

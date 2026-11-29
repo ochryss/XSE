@@ -66,7 +66,7 @@ namespace xse {
         BaseVector2& operator-=(const BaseVector2& other) { return *this = *this - other; }
         BaseVector2& operator*=(const BaseVector2& other) { return *this = *this * other; }
         BaseVector2& operator/=(const BaseVector2& other) { return *this = *this / other; }
-
+        
         template<typename U>
         BaseVector2& operator*=(U scalar) { return *this = *this * scalar; }
         template<typename U>

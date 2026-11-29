@@ -1,0 +1,27 @@
+#pragma once
+#include <vector>
+
+namespace xse {
+    class Scene;
+    class Component;
+
+    class Entity {
+        public:
+            ~Entity();
+
+            Scene* scene;
+            std::vector<Component*> components;
+
+            void Add(Component* component);
+            
+            template<typename T>
+            T* GetComponent();
+
+            void AlwaysUpdate();
+            void Update();
+
+            void Render(double deltaTime);
+    };
+}
+
+#include "EntityTemplateImpl.h"

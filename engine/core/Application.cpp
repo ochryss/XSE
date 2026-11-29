@@ -5,8 +5,10 @@
 #include "Graphics/Renderer.h"
 #include "Input/Input.h"
 #include "Event/Event.h"
-#include "Scene/SceneManager.h"
+//#include "Scene/SceneManager.h"
 #include <algorithm>
+
+#include "Scene/Director.h"
 
 namespace xse {
     Application* Application::s_Instance = nullptr;
@@ -25,7 +27,9 @@ namespace xse {
             HandleEvent(event);
         });
 
-        m_SceneManager = new SceneManager();
+        //m_SceneManager = new SceneManager();
+        m_Director = new Director();
+        m_Director->app = this;
 
         Renderer::Initialize(m_Window, {
             .logicalSize = Vector2(m_Specification.logicalWidth, m_Specification.logicalHeight)
@@ -49,11 +53,11 @@ namespace xse {
             m_Window->ProcessEvents();
             
             const double currentTime = static_cast<double>(SDL_GetPerformanceCounter()) / frequency;
-            float deltaTime = static_cast<float>(currentTime - lastTime);
+            double deltaTime = currentTime - lastTime;
             lastTime = currentTime;
             // Avoid physics malfunction on stutters/low framerate
             // Effectively freezes instead of compensating for high mspf (ms per frame)
-            deltaTime = std::min(deltaTime, 1.0f / 60.0f);
+            deltaTime = std::min(deltaTime, 1.0 / 60.0);
             
             deltaTime *= m_TimeScale;
 
@@ -62,12 +66,14 @@ namespace xse {
             // Application Update
             OnUpdate(deltaTime);
             // Scenes Update
-            m_SceneManager->OnUpdate(deltaTime);
+            //m_SceneManager->OnUpdate(deltaTime);
+            m_Director->Update();
 
             // Application Render
             OnRender(deltaTime);
             // Scenes Render
-            m_SceneManager->OnRender(deltaTime);
+            //m_SceneManager->OnRender(deltaTime);
+            m_Director->Render(deltaTime);
 
             Renderer::Present();
         }
@@ -83,6 +89,6 @@ namespace xse {
         Input::OnEvent(event);
         this->OnEvent(event);
 
-        m_SceneManager->OnEvent(event);
+        //m_SceneManager->OnEvent(event);
     }
 }

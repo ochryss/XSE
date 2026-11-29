@@ -1,5 +1,4 @@
 #include "Window.h"
-#include "Event/Event.h"
 #include "Math/Vector2.h"
 #include "SDL3/SDL_events.h"
 #include "SDL3/SDL_init.h"
@@ -12,7 +11,6 @@
 #include "Event/WindowEvent.h"
 
 #include <cassert>
-#include <iostream>
 
 namespace xse {
     void Window::Initialize() {

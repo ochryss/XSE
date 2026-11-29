@@ -12,7 +12,8 @@ namespace xse {
         bool vsync = false;
     };
 
-    class SceneManager;
+    //class SceneManager;
+    class Director;
     class Window;
     class Event;
 
@@ -22,7 +23,8 @@ namespace xse {
             static Application* s_Instance;
 
             Window* m_Window = nullptr;
-            SceneManager* m_SceneManager = nullptr;
+            //SceneManager* m_SceneManager = nullptr;
+            Director* m_Director;
 
             ApplicationSpecification m_Specification;
             /*int*/float m_TimeScale = 1;
@@ -48,7 +50,8 @@ namespace xse {
             float GetTimeScale() const { return m_TimeScale; }
 
             inline Window& GetWindow() const { return *m_Window; }
-            inline SceneManager& GetSceneManager() const { return *m_SceneManager; }
+            inline Director* GetDirector() const { return m_Director; }
+            //inline SceneManager& GetSceneManager() const { return *m_SceneManager; }
             static Application& Get() { return *s_Instance; }
     };
 
