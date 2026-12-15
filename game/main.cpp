@@ -1,31 +1,36 @@
-#include "Data/PlayerComponent.h"
+#include "Math/Vector2.h"
 #include "XSE.h"
 
-#include "Data/Data.h"
-#include "Data/DebugComponent.h"
-#include "Data/PlayerComponent.h"
+#include "Benchmark/BenchmarkComponent.h"
+#include "Benchmark/DebugComponent.h"
 #include <string>
 using namespace xse;
 
 namespace game {
     class GameTest : public Application {
         private:
-            PlayerData* m_PlayerData;
+            int m_BenchmarkCount = 1'000;
 
         public:
             GameTest(ApplicationSpecification spec) : Application(spec) {}
 
             void OnInitialization() override {
                 Director* director = GetDirector();
-                m_PlayerData = new PlayerData({144, 74}, {16, 16}, 0);
 
-                Scene* scene = director->CreateScene("ECS TEST", 2);
-                Entity* player = scene->CreateEntity();
-                scene->CreateComponent<PlayerComponent>(player, m_PlayerData);
+                for (int i = 1; i <= m_BenchmarkCount; i++) {
+                    Scene* scene = director->CreateScene("ECS TEST", 2);
+                        for (int j = 1; j <= m_BenchmarkCount; j++) {
+                        float speed = ((float)j/m_BenchmarkCount);
 
+                        scene->Create<BenchmarkComponent>(
+                            Vector2(0, 0),
+                            Vector2(speed, speed)
+                        );
+                    }
+                }
+                
                 Scene* debugScene = director->CreateScene("DEBUG SCENE", 1);
-                debugScene->Create<DebugComponent>(m_PlayerData);
-                debugScene->hidden = true;
+                debugScene->Create<DebugComponent>("ECS TEST");
             }
 
             void OnEvent(Event &event) override {

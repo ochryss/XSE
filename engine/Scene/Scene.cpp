@@ -26,9 +26,21 @@ namespace xse {
         }
     }
 
+    void Scene::always_unlocked_update(double deltaTime) {
+        for (Entity* entity : Entities) {
+            entity->AlwaysUnlockedUpdate(deltaTime);
+        }
+    }
+
     void Scene::update() {
         for (Entity* entity : Entities) {
             entity->Update();
+        }
+    }
+
+    void Scene::unlocked_update(double deltaTime) {
+        for (Entity* entity : Entities) {
+            entity->UnlockedUpdate(deltaTime);
         }
     }
 

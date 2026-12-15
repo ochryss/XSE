@@ -49,6 +49,8 @@ namespace xse {
         bool operator==(const BaseVector2& other) { return x == other.x && y == other.y; }
         bool operator!=(const BaseVector2& other) { return x != other.x || y != other.y; }
 
+        bool operator<(const BaseVector2& other) { return x < other.x && y < other.y; }
+        bool operator>(const BaseVector2& other) { return x > other.x && y > other.y; }
         bool operator<=(const BaseVector2& other) { return x <= other.x && y <= other.y; }
         bool operator>=(const BaseVector2& other) { return x >= other.x && y >= other.y; }
 

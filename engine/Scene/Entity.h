@@ -20,6 +20,9 @@ namespace xse {
             void AlwaysUpdate();
             void Update();
 
+            void AlwaysUnlockedUpdate(double deltaTime);
+            void UnlockedUpdate(double deltaTime);
+
             void Render(double deltaTime);
     };
 }

@@ -20,6 +20,8 @@ namespace xse {
             Scene* FindScene(std::string name);
 
             void Update();
+            void UnlockedUpdate(double deltaTime);
+
             void Render(double deltaTime);
     };
 }

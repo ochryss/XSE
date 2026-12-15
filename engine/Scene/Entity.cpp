@@ -26,9 +26,21 @@ namespace xse {
         }
     }
 
+    void Entity::AlwaysUnlockedUpdate(double deltaTime) {
+        for (Component* comp : components) {
+            comp->always_unlocked_update(deltaTime);
+        }
+    }
+
     void Entity::Update() {
         for (Component* comp : components) {
             comp->update();
+        }
+    }
+
+    void Entity::UnlockedUpdate(double deltaTime) {
+        for (Component* comp : components) {
+            comp->unlocked_update(deltaTime);
         }
     }
 

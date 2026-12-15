@@ -1,12 +1,15 @@
 #include "Application.h"
+#include "Core/Application.h"
+#include "Core/Logger.h"
 #include "Math/Vector2.h"
 #include "SDL3/SDL_timer.h"
 #include "Window.h"
 #include "Graphics/Renderer.h"
 #include "Input/Input.h"
 #include "Event/Event.h"
-//#include "Scene/SceneManager.h"
-#include <algorithm>
+#include "Logger.h"
+#include <cstdint>
+#include <string>
 
 #include "Scene/Director.h"
 
@@ -27,7 +30,6 @@ namespace xse {
             HandleEvent(event);
         });
 
-        //m_SceneManager = new SceneManager();
         m_Director = new Director();
         m_Director->app = this;
 
@@ -45,38 +47,93 @@ namespace xse {
     void Application::Initialize() {
         OnInitialization();
 
-        const double frequency = static_cast<double>(SDL_GetPerformanceFrequency());
-        double lastTime = static_cast<double>(SDL_GetPerformanceCounter()) / frequency;
+        m_TickFrequency = SDL_GetPerformanceFrequency();
+        m_LastTime = SDL_GetPerformanceCounter();
+        m_UpdateAccumulator = 0;
+
+        m_FixedDeltaTime = m_TickFrequency / 30;
+        m_DesiredFrametime = m_TickFrequency / 30;
 
         while (!m_IsTerminated) {
             Input::BeginFrame();
             m_Window->ProcessEvents();
-            
-            const double currentTime = static_cast<double>(SDL_GetPerformanceCounter()) / frequency;
-            double deltaTime = currentTime - lastTime;
-            lastTime = currentTime;
-            // Avoid physics malfunction on stutters/low framerate
-            // Effectively freezes instead of compensating for high mspf (ms per frame)
-            deltaTime = std::min(deltaTime, 1.0 / 60.0);
-            
-            deltaTime *= m_TimeScale;
+
+            const uint64_t currentTime = SDL_GetPerformanceCounter();
+            uint64_t deltaTime = currentTime - m_LastTime;
+            m_LastTime = currentTime;
+
+            m_UpdateAccumulator += deltaTime;
+            if (m_UpdateAccumulator > m_TickFrequency /4) {
+                m_UpdateAccumulator = m_TickFrequency /4;
+            }
+
+            int64_t consumedDT = deltaTime;
+
+            // Uh...
+            // Logger::Log(Logger::Level::Info, "[@APP:Update]", ("CurrTime: " + std::to_string(currentTime + deltaTime)).c_str());
+            // Logger::Log(Logger::Level::Info, "[@APP:Update]", "-------------------------------------");
+            // Logger::Log(Logger::Level::Info, "[@APP:Update]", ("DeltaTime: " + std::to_string(deltaTime) + " | " + std::to_string((float)deltaTime/m_TickFrequency) + "s").c_str());
+            // Logger::Log(Logger::Level::Info, "[@APP:Update]", ("Accumulator: " + std::to_string(m_UpdateAccumulator)).c_str());
+            // Logger::Log(Logger::Level::Info, "[@APP:Update]", ("DesiredFrametime: " + std::to_string(m_DesiredFrametime)).c_str());
+            // Logger::Log(Logger::Level::Info, "[@APP:Update]", "-------------------------------------");
+            while (m_UpdateAccumulator >= m_DesiredFrametime) {
+                m_UpdateAccumulator -= m_DesiredFrametime;
+
+                Uint64 frequency = SDL_GetPerformanceFrequency();
+                Uint64 before = SDL_GetPerformanceCounter();
+                // Logger::Log(Logger::Level::Info, "[@APP:Update]", "Updating...");
+                DoFixedUpdate();
+                Uint64 after = SDL_GetPerformanceCounter();
+
+                float delta = ((float)after - (float)before) / frequency;
+                // Logger::Log(Logger::Level::Info, "[@APP:Update]", ("Took " + std::to_string(delta) + "s to update. (" + std::to_string(((float)after - (float)currentTime) / frequency) + "s since the start of the loop)").c_str());
+                // Logger::Log(Logger::Level::Info, "[@APP:Update]", "Fixed Update;");
+
+                if (consumedDT > m_DesiredFrametime) {
+                    DoUnlockedUpdate(m_FixedDeltaTime);
+                    consumedDT -= m_DesiredFrametime;
+                    // Logger::Log(Logger::Level::Info, "[@APP:Update]", "Unlocked Update;");
+                }
+                // Logger::Log(Logger::Level::Info, "[@APP:Update]", ("Current Accumulator: " + std::to_string(m_UpdateAccumulator)).c_str());
+                // Logger::Log(Logger::Level::Info, "[@APP:Update]", "-------------------------------------");
+            }
+
+            // ! May not be the best thing to do here lol
+            if (consumedDT > 0) {
+                DoUnlockedUpdate((double)consumedDT / m_TickFrequency);
+                // Logger::Log(Logger::Level::Info, "[@APP:Update]", "Reminiscing Unlocked Update;");
+            }
 
             Renderer::Clear();
 
-            // Application Update
-            OnUpdate(deltaTime);
-            // Scenes Update
-            //m_SceneManager->OnUpdate(deltaTime);
-            m_Director->Update();
+            double rdt = (double)deltaTime / m_TickFrequency; // Delta Time in seconds
+            double rft = (double)m_UpdateAccumulator / m_DesiredFrametime;
 
-            // Application Render
-            OnRender(deltaTime);
-            // Scenes Render
-            //m_SceneManager->OnRender(deltaTime);
-            m_Director->Render(deltaTime);
+            Uint64 frequency = SDL_GetPerformanceFrequency();
+            Uint64 before = SDL_GetPerformanceCounter();
+            // Logger::Log(Logger::Level::Info, "[@APP:Render]", "Rendering...");
+            
+            OnRender(rdt);
+            m_Director->Render(rdt);
+            Uint64 after = SDL_GetPerformanceCounter();
+
+            float delta = ((float)after - (float)before) / frequency;
+            // Logger::Log(Logger::Level::Info, "[@APP:Render]", ("Took " + std::to_string(delta) + "s to render. (" + std::to_string(((float)after - (float)currentTime) / frequency) + "s since the start of the loop)").c_str());
+
+            // Logger::Log(Logger::Level::Info, "[@APP]", "Render");
+            // Logger::Log(Logger::Level::Info, "-", "-------------------------------------");
 
             Renderer::Present();
         }
+    }
+
+    void Application::DoFixedUpdate() {
+        m_Director->Update();
+    }
+    
+    void Application::DoUnlockedUpdate(double deltaTime) {
+        OnUpdate(deltaTime);
+        m_Director->UnlockedUpdate(deltaTime);
     }
 
     void Application::Terminate() {

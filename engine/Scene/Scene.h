@@ -39,6 +39,9 @@ namespace xse {
             void always_update();
             void update();
 
+            void always_unlocked_update(double deltaTime);
+            void unlocked_update(double deltaTime);
+
             void render(double deltaTime);
     };
 }

@@ -33,6 +33,9 @@ namespace xse {
             virtual void always_update(){}
             virtual void update(){}
 
+            virtual void always_unlocked_update(double deltaTime){}
+            virtual void unlocked_update(double deltaTime){}
+
             virtual void render(double deltaTime){}
     };
 }

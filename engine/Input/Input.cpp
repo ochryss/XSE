@@ -11,6 +11,8 @@
 #include "Core/Window.h"
 #include "Graphics/Renderer.h"
 #include <cstddef>
+#include <iostream>
+#include <ostream>
 #include <stdbool.h>
 
 namespace xse {
@@ -90,6 +92,20 @@ namespace xse {
     }
     
     void Input::OnEvent(Event &event) {
+        // EventDispatcher dispatcher(event);
+
+        // dispatcher.Dispatch<KeyPressEvent>([](KeyPressEvent& e) {
+        //     KeyCode xseKey = e.GetKey();
+        //     const auto key = static_cast<size_t>(xseKey);
+
+        //     if (key >= s_State.keys.size()) return;
+        //     if (!s_State.keys[key]) {
+        //         s_State.keysPressed[key] = true;
+        //     }
+
+        //     s_State.keys[key] = true;
+        // });
+
         switch (event.GetEventType()) {
             // Keyboard
             case EventType::KEY_PRESS: {
@@ -97,9 +113,11 @@ namespace xse {
                 KeyCode xseKey = e.GetKey();
                 const auto key = static_cast<size_t>(xseKey);
 
+                //std::cout << "[INPUT] Pressed F3: " << (xseKey == KeyCode::F3 ? "YES" : "NO") << std::endl;
                 if (key >= s_State.keys.size()) break;
                 if (!s_State.keys[key]) {
                     s_State.keysPressed[key] = true;
+                    //std::cout << "[INPUT] First time F3 Press: " << (xseKey == KeyCode::F3 ? "YES" : "NO") << std::endl;
                 }
 
                 s_State.keys[key] = true;
@@ -122,6 +140,7 @@ namespace xse {
             case EventType::MOUSE_BUTTON_PRESS: {
                 auto& e = static_cast<MouseDownEvent&>(event);
                 size_t button = static_cast<size_t>(e.GetButton());
+
 
                 if (!s_State.mouseButtons[button]) {
                     s_State.mouseButtonsPressed[button] = true;

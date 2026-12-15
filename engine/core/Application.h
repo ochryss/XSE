@@ -1,4 +1,5 @@
 #pragma once
+#include "SDL3/SDL_stdinc.h"
 #include <algorithm>
 #include <string>
 
@@ -19,20 +20,40 @@ namespace xse {
 
     class Application {
         private:
-            bool m_IsTerminated = false;
             static Application* s_Instance;
+            ApplicationSpecification m_Specification;
 
             Window* m_Window = nullptr;
-            //SceneManager* m_SceneManager = nullptr;
-            Director* m_Director;
+            Director* m_Director = nullptr;
+            
+            bool m_IsTerminated = false;
+            float m_TimeScale = 1;
 
-            ApplicationSpecification m_Specification;
-            /*int*/float m_TimeScale = 1;
+            Uint64 m_TickFrequency = 0;
+            Uint64 m_LastTime = 0;
+            
+            Uint64 m_FixedDeltaTime = 166'667ULL;
+            Uint64 m_UpdateAccumulator = 0;
+
+            Uint64 m_DesiredFrametime = 166'667ULL;
+        
+        private:
+            void InitSystems();
+            void CloseSystems();
+
+            void ProcessEvents();
+            void HandleEvent(Event& event);
+
+            void AccumulateTime();
+            void ConsumeTime();
+
+            void DoFixedUpdate();
+            void DoUnlockedUpdate(double deltaTime);
 
         protected:
             virtual void OnInitialization() {}
             virtual void OnTermination() {}
-
+            
             virtual void OnUpdate(float deltaTime) {}
             virtual void OnRender(float deltaTime) {}
             virtual void OnEvent(Event& event) {}
@@ -44,14 +65,11 @@ namespace xse {
             void Initialize();
             void Terminate();
 
-            void HandleEvent(Event& event);
-
             void SetTimeScale(float timeScale) { this->m_TimeScale = std::max(timeScale, 0.0f); }
             float GetTimeScale() const { return m_TimeScale; }
 
             inline Window& GetWindow() const { return *m_Window; }
             inline Director* GetDirector() const { return m_Director; }
-            //inline SceneManager& GetSceneManager() const { return *m_SceneManager; }
             static Application& Get() { return *s_Instance; }
     };
 

@@ -6,7 +6,7 @@ file(GLOB_RECURSE GAME_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/*.c*"
 )
 
-add_executable(TEST_GAME
+add_executable(TEST_GAME #WIN32
     ${GAME_SOURCES}
 )
 
