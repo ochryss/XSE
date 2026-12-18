@@ -17,16 +17,14 @@ namespace game {
             void OnInitialization() override {
                 Director* director = GetDirector();
 
-                for (int i = 1; i <= m_BenchmarkCount; i++) {
-                    Scene* scene = director->CreateScene("ECS TEST", 2);
-                        for (int j = 1; j <= m_BenchmarkCount; j++) {
-                        float speed = ((float)j/m_BenchmarkCount);
+                Scene* scene = director->CreateScene("ECS TEST", 2);
+                    for (int j = 1; j <= m_BenchmarkCount; j++) {
+                    float speed = ((float)j/m_BenchmarkCount);
 
-                        scene->Create<BenchmarkComponent>(
-                            Vector2(0, 0),
-                            Vector2(speed, speed)
-                        );
-                    }
+                    scene->Create<BenchmarkComponent>(
+                        Vector2(0, 0),
+                        Vector2(speed, speed)
+                    );
                 }
                 
                 Scene* debugScene = director->CreateScene("DEBUG SCENE", 1);

@@ -79,13 +79,13 @@ namespace xse {
             while (m_UpdateAccumulator >= m_DesiredFrametime) {
                 m_UpdateAccumulator -= m_DesiredFrametime;
 
-                Uint64 frequency = SDL_GetPerformanceFrequency();
-                Uint64 before = SDL_GetPerformanceCounter();
+                // Uint64 frequency = SDL_GetPerformanceFrequency();
+                // Uint64 before = SDL_GetPerformanceCounter();
                 // Logger::Log(Logger::Level::Info, "[@APP:Update]", "Updating...");
                 DoFixedUpdate();
-                Uint64 after = SDL_GetPerformanceCounter();
+                // Uint64 after = SDL_GetPerformanceCounter();
 
-                float delta = ((float)after - (float)before) / frequency;
+                // float delta = ((float)after - (float)before) / frequency;
                 // Logger::Log(Logger::Level::Info, "[@APP:Update]", ("Took " + std::to_string(delta) + "s to update. (" + std::to_string(((float)after - (float)currentTime) / frequency) + "s since the start of the loop)").c_str());
                 // Logger::Log(Logger::Level::Info, "[@APP:Update]", "Fixed Update;");
 
@@ -109,15 +109,15 @@ namespace xse {
             double rdt = (double)deltaTime / m_TickFrequency; // Delta Time in seconds
             double rft = (double)m_UpdateAccumulator / m_DesiredFrametime;
 
-            Uint64 frequency = SDL_GetPerformanceFrequency();
-            Uint64 before = SDL_GetPerformanceCounter();
+            // Uint64 frequency = SDL_GetPerformanceFrequency();
+            // Uint64 before = SDL_GetPerformanceCounter();
             // Logger::Log(Logger::Level::Info, "[@APP:Render]", "Rendering...");
             
             OnRender(rdt);
             m_Director->Render(rdt);
-            Uint64 after = SDL_GetPerformanceCounter();
+            // Uint64 after = SDL_GetPerformanceCounter();
 
-            float delta = ((float)after - (float)before) / frequency;
+            // float delta = ((float)after - (float)before) / frequency;
             // Logger::Log(Logger::Level::Info, "[@APP:Render]", ("Took " + std::to_string(delta) + "s to render. (" + std::to_string(((float)after - (float)currentTime) / frequency) + "s since the start of the loop)").c_str());
 
             // Logger::Log(Logger::Level::Info, "[@APP]", "Render");
