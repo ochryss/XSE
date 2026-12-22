@@ -92,93 +92,60 @@ namespace xse {
     }
     
     void Input::OnEvent(Event &event) {
-        // EventDispatcher dispatcher(event);
+        EventDispatcher dispatcher(event);
 
-        // dispatcher.Dispatch<KeyPressEvent>([](KeyPressEvent& e) {
-        //     KeyCode xseKey = e.GetKey();
-        //     const auto key = static_cast<size_t>(xseKey);
+        // Keyboard
+        dispatcher.Dispatch<KeyPressEvent>([](KeyPressEvent& e) {
+            KeyCode xseKey = e.GetKey();
+            const auto key = static_cast<size_t>(xseKey);
 
-        //     if (key >= s_State.keys.size()) return;
-        //     if (!s_State.keys[key]) {
-        //         s_State.keysPressed[key] = true;
-        //     }
-
-        //     s_State.keys[key] = true;
-        // });
-
-        switch (event.GetEventType()) {
-            // Keyboard
-            case EventType::KEY_PRESS: {
-                auto& e = static_cast<KeyPressEvent&>(event);
-                KeyCode xseKey = e.GetKey();
-                const auto key = static_cast<size_t>(xseKey);
-
-                //std::cout << "[INPUT] Pressed F3: " << (xseKey == KeyCode::F3 ? "YES" : "NO") << std::endl;
-                if (key >= s_State.keys.size()) break;
-                if (!s_State.keys[key]) {
-                    s_State.keysPressed[key] = true;
-                    //std::cout << "[INPUT] First time F3 Press: " << (xseKey == KeyCode::F3 ? "YES" : "NO") << std::endl;
-                }
-
-                s_State.keys[key] = true;
-                break;
+            if (key >= s_State.keys.size()) return;
+            if (!s_State.keys[key]) {
+                s_State.keysPressed[key] = true;
             }
 
-            case EventType::KEY_RELEASE: {
-                auto& e = static_cast<KeyReleaseEvent&>(event);
-                KeyCode xseKey = e.GetKey();
-                const auto key = static_cast<size_t>(xseKey);
+            s_State.keys[key] = true;
+        });
 
-                if (key >= s_State.keys.size()) break;
-                if (s_State.keys[key]) s_State.keysReleased[key] = true;
+        dispatcher.Dispatch<KeyReleaseEvent>([](KeyReleaseEvent& e) {
+            KeyCode xseKey = e.GetKey();
+            const auto key = static_cast<size_t>(xseKey);
 
-                s_State.keys[key] = false;
-                break;
+            if (key >= s_State.keys.size()) return;
+            if (s_State.keys[key]) s_State.keysReleased[key] = true;
+
+            s_State.keys[key] = false;
+        });
+
+        ///////////////////////////////////////////////////////////
+        // Mouse
+        dispatcher.Dispatch<MouseDownEvent>([](MouseDownEvent& e) {
+            size_t button = static_cast<size_t>(e.GetButton());
+
+            if (!s_State.mouseButtons[button]) {
+                s_State.mouseButtonsPressed[button] = true;
             }
 
-            // Mouse
-            case EventType::MOUSE_BUTTON_PRESS: {
-                auto& e = static_cast<MouseDownEvent&>(event);
-                size_t button = static_cast<size_t>(e.GetButton());
+            s_State.mouseButtons[button] = true;
+        });
 
+        dispatcher.Dispatch<MouseUpEvent>([](MouseUpEvent& e) {
+            size_t button = static_cast<size_t>(e.GetButton());
 
-                if (!s_State.mouseButtons[button]) {
-                    s_State.mouseButtonsPressed[button] = true;
-                }
-
-                s_State.mouseButtons[button] = true;
-                break;
+            if (s_State.mouseButtons[button]) {
+                s_State.mouseButtonsReleased[button] = true;
             }
 
-            case EventType::MOUSE_BUTTON_RELEASE: {
-                auto& e = static_cast<MouseUpEvent&>(event);
-                size_t button = static_cast<size_t>(e.GetButton());
+            s_State.mouseButtons[button] = false;
+        });
 
-                if (s_State.mouseButtons[button]) {
-                    s_State.mouseButtonsReleased[button] = true;
-                }
+        dispatcher.Dispatch<MouseMoveEvent>([](MouseMoveEvent& e) {
+            s_State.mousePosition = Renderer::ScreenToLogical(e.GetNewPosition());
+            s_State.mouseDelta += e.GetPositionDelta();
+        });
 
-                s_State.mouseButtons[button] = false;
-                break;
-            }
-
-            case EventType::MOUSE_MOVE: {
-                auto& e = static_cast<MouseMoveEvent&>(event);
-
-                s_State.mousePosition = Renderer::ScreenToLogical(e.GetNewPosition());
-                s_State.mouseDelta += e.GetPositionDelta();
-                break;
-            }
-
-            case EventType::MOUSE_SCROLL: {
-                auto& e = static_cast<MouseScrollEvent&>(event);
-                
-                s_State.mouseScroll += e.GetScrollDelta();
-                break;
-            }
-
-            default:
-                break;
-        }
+        dispatcher.Dispatch<MouseScrollEvent>([](MouseScrollEvent& e) {
+            s_State.mouseScroll += e.GetScrollDelta();
+        });
     }
 }
