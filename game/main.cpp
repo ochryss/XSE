@@ -9,7 +9,7 @@ using namespace xse;
 namespace game {
     class GameTest : public Application {
         private:
-            int m_BenchmarkCount = 1'000;
+            int m_BenchmarkCount = 100'000;
 
         public:
             GameTest(ApplicationSpecification spec) : Application(spec) {}

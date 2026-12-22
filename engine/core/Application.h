@@ -32,10 +32,8 @@ namespace xse {
             Uint64 m_TickFrequency = 0;
             Uint64 m_LastTime = 0;
             
-            Uint64 m_FixedDeltaTime = 166'667ULL;
+            Uint64 m_FixedDeltaTime = 333'333ULL;
             Uint64 m_UpdateAccumulator = 0;
-
-            Uint64 m_DesiredFrametime = 166'667ULL;
         
         private:
             void InitSystems();
@@ -51,6 +49,8 @@ namespace xse {
             void DoUnlockedUpdate(double deltaTime);
 
         protected:
+            Uint64 m_DesiredFrametime = 333'333ULL;
+
             virtual void OnInitialization() {}
             virtual void OnTermination() {}
             

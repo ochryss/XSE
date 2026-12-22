@@ -1,9 +1,12 @@
+#include "Core/Application.h"
 #include "DebugComponent.h"
 #include "Graphics/Renderer.h"
 #include "Input/Input.h"
 #include "Input/InputType.h"
 #include "Scene/Director.h"
 #include "Scene/Scene.h"
+#include "Utils/InputHelper.h"
+#include <algorithm>
 #include <string>
 
 namespace game {
@@ -16,6 +19,10 @@ namespace game {
         if (xse::Input::WasKeyPressed(xse::KeyCode::F3)) {
             scene->hidden = !scene->hidden;
         }
+
+        int delta = utils::GetAxis(xse::KeyCode::Down, xse::KeyCode::Up, false);
+        double currentTimeScale = director->app->GetTimeScale();
+        director->app->SetTimeScale(std::max(currentTimeScale + delta, 0.0));
     }
 
     void DebugComponent::render(double deltaTime) {

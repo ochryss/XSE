@@ -1,7 +1,4 @@
 #include "Director.h"
-#include "Core/Logger.h"
-#include "SDL3/SDL_stdinc.h"
-#include "SDL3/SDL_timer.h"
 #include "Scene.h"
 #include <algorithm>
 #include <string>
