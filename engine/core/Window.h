@@ -25,7 +25,7 @@ namespace xse {
 
         public:
             Window(const WindowSpecification& spec) : m_Specification(spec) {}
-            ~Window() {}
+            ~Window() = default;
 
             void Initialize();
             void Terminate();

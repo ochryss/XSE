@@ -1,5 +1,7 @@
 #include "Scene.h"
 #include "Entity.h"
+#include <algorithm>
+#include <vector>
 
 namespace xse {
     Scene::Scene() {}
@@ -9,7 +11,6 @@ namespace xse {
         }
 
         Entities.clear();
-        ComponentLists->clear();
     }
 
     Entity* Scene::CreateEntity() {
@@ -47,6 +48,30 @@ namespace xse {
     void Scene::render(double deltaTime) {
         for (Entity* entity : Entities) {
             entity->Render(deltaTime);
+        }
+    }
+
+    void Scene::DestroyEntity(Entity* entity) {
+        if (!entity || entity->m_DestroyQueued)
+            return;
+
+        entity->m_DestroyQueued = true;
+        m_PendingDestroy.push_back(entity);
+    }
+
+    void Scene::ProcessDestroyQueue() {
+        if (m_PendingDestroy.empty())
+            return;
+
+        std::vector<Entity*> pending;
+        pending.swap(m_PendingDestroy);
+
+        std::erase_if(Entities, [](Entity* entity) {
+            return entity->m_DestroyQueued;
+        });
+
+        for (Entity* entity : pending) {
+            delete entity;
         }
     }
 }

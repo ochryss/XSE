@@ -1,4 +1,6 @@
+#include "Math/Color.h"
 #include "Math/Vector2.h"
+#include "Scene/Entity.h"
 #include "XSE.h"
 
 #include "Benchmark/BenchmarkComponent.h"
@@ -18,12 +20,14 @@ namespace game {
                 Director* director = GetDirector();
 
                 Scene* scene = director->CreateScene("ECS TEST", 2);
-                    for (int j = 1; j <= m_BenchmarkCount; j++) {
+                Entity* controller = scene->CreateEntity();
+                for (int j = 1; j <= m_BenchmarkCount; j++) {
                     float speed = ((float)j/m_BenchmarkCount);
 
-                    scene->Create<BenchmarkComponent>(
+                    scene->CreateComponent<BenchmarkComponent>(controller,
                         Vector2(0, 0),
-                        Vector2(speed, speed)
+                        Vector2(speed, speed),
+                        Colors::White
                     );
                 }
                 

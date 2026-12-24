@@ -1,11 +1,12 @@
 #include "Application.h"
-#include "Math/Vector2.h"
+#include "Core/Logger.h"
 #include "SDL3/SDL_timer.h"
 #include "Window.h"
 #include "Graphics/Renderer.h"
 #include "Input/Input.h"
 #include "Event/Event.h"
 #include <cstdint>
+#include <string>
 
 #include "Scene/Director.h"
 
@@ -30,13 +31,18 @@ namespace xse {
         m_Director->app = this;
 
         Renderer::Initialize(m_Window, {
-            .logicalSize = Vector2(m_Specification.logicalWidth, m_Specification.logicalHeight)
+            .useLogicalPresentation = true,
+            .logicalSize = { m_Specification.logicalWidth, m_Specification.logicalHeight },
+            .vsync = m_Specification.vsync
         });
     }
 
     Application::~Application() {
         Renderer::Terminate();
+        delete m_Director;
+
         m_Window->Terminate();
+        delete m_Window;
         s_Instance = nullptr;
     }
 
@@ -64,6 +70,7 @@ namespace xse {
             }
 
             int64_t consumedDT = deltaTime;
+            const uint64_t beforeUpdateLoop = SDL_GetPerformanceCounter();
             while (m_UpdateAccumulator >= m_DesiredFrametime) {
                 m_UpdateAccumulator -= m_DesiredFrametime;
                 DoFixedUpdate();
@@ -73,10 +80,14 @@ namespace xse {
                     consumedDT -= m_DesiredFrametime;
                 }
             }
+            const uint64_t afterUpdateLoop = SDL_GetPerformanceCounter();
+            float deltaUpdateLoop = ((double)(afterUpdateLoop - beforeUpdateLoop) / m_TickFrequency);
+            Logger::Log(Logger::Level::Info, ("Took " + std::to_string(deltaUpdateLoop) + "s to update;").c_str());
 
             // ! May not be the best thing to do here lol
             if (consumedDT > 0) DoUnlockedUpdate((double)consumedDT / m_TickFrequency);
 
+            const uint64_t beforeRender = SDL_GetPerformanceCounter();
             Renderer::Clear();
 
             double rdt = (double)deltaTime / m_TickFrequency; // Delta Time in seconds
@@ -86,6 +97,10 @@ namespace xse {
             m_Director->Render(rdt);
 
             Renderer::Present();
+            const uint64_t afterRender = SDL_GetPerformanceCounter();
+            float deltaRender = ((double)(afterRender - beforeRender) / m_TickFrequency);
+            Logger::Log(Logger::Level::Info, ("Took " + std::to_string(deltaRender) + "s to render; | ( Total: " + std::to_string(rdt) +"s )").c_str());
+            Logger::Log(Logger::Level::Info, "-----------------------------------------");
         }
     }
 
@@ -108,6 +123,6 @@ namespace xse {
         Input::OnEvent(event);
         this->OnEvent(event);
 
-        //m_SceneManager->OnEvent(event);
+        //m_Director->OnEvent(event);
     }
 }

@@ -9,7 +9,6 @@
 
 #include "Core/Application.h"
 #include "Core/Window.h"
-#include "Graphics/Renderer.h"
 #include <cstddef>
 #include <iostream>
 #include <ostream>
@@ -140,7 +139,7 @@ namespace xse {
         });
 
         dispatcher.Dispatch<MouseMoveEvent>([](MouseMoveEvent& e) {
-            s_State.mousePosition = Renderer::ScreenToLogical(e.GetNewPosition());
+            s_State.mousePosition = e.GetNewPosition();
             s_State.mouseDelta += e.GetPositionDelta();
         });
 

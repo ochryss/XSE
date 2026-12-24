@@ -20,7 +20,7 @@ namespace xse {
             // double TimeScale();
 
             Component();
-            virtual ~Component(){}
+            virtual ~Component() = default;
 
             void Destroy();
             void Remove();

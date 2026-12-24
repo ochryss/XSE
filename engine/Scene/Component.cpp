@@ -9,7 +9,7 @@ namespace xse {
 
     void Component::Destroy() {
         if (!entity) return;
-        delete entity;
+        scene->DestroyEntity(entity);
     }
 
     void Component::Remove() {

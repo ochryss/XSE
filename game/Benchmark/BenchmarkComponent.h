@@ -9,6 +9,7 @@ namespace game {
             xse::Vector2 m_Position;
             xse::Vector2 m_Velocity;
             xse::Vector2 m_Size = {8, 8};
+            bool paused = false; // Hacky
 
             xse::Color m_Color = xse::Colors::Black;
         

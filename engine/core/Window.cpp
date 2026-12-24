@@ -1,4 +1,5 @@
 #include "Window.h"
+#include "Graphics/Renderer.h"
 #include "Math/Vector2.h"
 #include "SDL3/SDL_events.h"
 #include "SDL3/SDL_init.h"
@@ -112,7 +113,10 @@ namespace xse {
                 case SDL_EVENT_MOUSE_MOTION: {
                     Vector2 mousePos(rawEvent.motion.x, rawEvent.motion.y);
                     Vector2 delta(rawEvent.motion.xrel, rawEvent.motion.yrel);
-                    MouseMoveEvent event(mousePos, mousePos+delta);
+                    MouseMoveEvent event(
+                        Renderer::WindowToRender(mousePos),
+                        Renderer::WindowToRender(mousePos+delta)
+                    );
 
                     GetEventCallback()(event);
                     break;

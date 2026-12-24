@@ -16,7 +16,7 @@ namespace xse {
             Director* director;
 
             std::vector<Entity*> Entities;
-            std::vector<Component*>* ComponentLists;
+            std::vector<Entity*> m_PendingDestroy;
 
             double SortDepth;
 
@@ -35,6 +35,9 @@ namespace xse {
 
             template<typename T, typename... Params>
             T* Create(Params&&... args);
+
+            void DestroyEntity(Entity* entity);
+            void ProcessDestroyQueue();
 
             void always_update();
             void update();

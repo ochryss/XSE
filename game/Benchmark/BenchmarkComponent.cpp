@@ -18,13 +18,14 @@ namespace game {
 
     void BenchmarkComponent::always_unlocked_update(double deltaTime) {
         if (xse::Input::WasKeyPressed(xse::KeyCode::Enter)) {
-            scene->paused = !scene->paused;
+            scene->paused = !paused;
+            paused = !paused;
         }
     }
 
     void BenchmarkComponent::update() {
         const float timescale = director->app->GetTimeScale();
-        xse::Vector2 screenSize = xse::Renderer::GetLogicalSize();
+        xse::Vector2i screenSize = xse::Renderer::GetLogicalSize();
 
         m_Position += m_Velocity * timescale;
 

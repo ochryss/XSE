@@ -3,6 +3,7 @@
 #include "Graphics/Renderer.h"
 #include "Input/Input.h"
 #include "Input/InputType.h"
+#include "Math/Color.h"
 #include "Scene/Director.h"
 #include "Scene/Scene.h"
 #include "Utils/InputHelper.h"
@@ -33,7 +34,7 @@ namespace game {
             entityCount = scene->Entities.size();
         }
 
-        xse::Renderer::DrawDebug({0, 0}, "FPS: " + std::to_string(fps));
-        xse::Renderer::DrawDebug({0, 10}, "Entities: " + std::to_string(entityCount));
+        xse::Renderer::DrawText("FPS: " + std::to_string(fps), {0, 0}, xse::Colors::White);
+        xse::Renderer::DrawText("Entities: " + std::to_string(entityCount), {0, 10}, xse::Colors::White);
     }
 }

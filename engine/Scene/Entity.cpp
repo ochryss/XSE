@@ -1,6 +1,5 @@
 #include "Entity.h"
 #include "Component.h"
-#include <algorithm>
 
 namespace xse {
     Entity::~Entity() {
@@ -9,11 +8,6 @@ namespace xse {
         }
 
         components.clear();
-        auto& entityList = scene->Entities;
-        auto it = std::find(entityList.begin(), entityList.end(), this);
-
-        if (it != entityList.end())
-            entityList.erase(it);
     }
 
     void Entity::Add(Component *component) {

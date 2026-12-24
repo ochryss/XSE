@@ -60,7 +60,7 @@ namespace xse {
         
         public:
             Application(const ApplicationSpecification& spec);
-            virtual ~Application();
+            ~Application();
 
             void Initialize();
             void Terminate();

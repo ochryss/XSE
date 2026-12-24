@@ -43,6 +43,7 @@ namespace xse {
             if (!scene->paused) {
                 scene->update();
             }
+            scene->ProcessDestroyQueue();
         }
     }
 

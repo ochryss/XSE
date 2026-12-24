@@ -9,6 +9,7 @@ namespace xse {
         public:
             ~Entity();
 
+            bool m_DestroyQueued = false;
             Scene* scene;
             std::vector<Component*> components;
 

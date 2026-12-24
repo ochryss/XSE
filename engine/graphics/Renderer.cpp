@@ -1,79 +1,78 @@
 #include "Renderer.h"
+#include "Core/Window.h"
+#include "Graphics/RendererState.h"
+#include "Math/Color.h"
 #include "Math/Vector2.h"
-#include "core/Window.h"
+#include "RenderBatch.h"
 #include "SDL3/SDL_render.h"
 #include <cassert>
 
 namespace xse {
-    Window* Renderer::m_Window = nullptr;
     SDL_Renderer* Renderer::m_Handle = nullptr;
-    RendererConfig Renderer::m_Config{};
+    RendererConfig Renderer::m_State{};
+    RenderBatch Renderer::m_Batch{};
 
-    void Renderer::Initialize(Window* window, const RendererConfig& config) {
-        m_Window = window;
-        m_Handle = SDL_CreateRenderer(&window->GetHandle(), NULL);
+    void Renderer::Initialize(Window* window, const RendererConfig &config) {
+        assert(window);
+        assert(!m_Handle);
+
+        m_Handle = SDL_CreateRenderer(&window->GetHandle(), nullptr);
         assert(m_Handle);
+        
+        m_State = config;
 
-        m_Config = config;
+        if (m_State.useLogicalPresentation == true) {
+            SDL_SetRenderLogicalPresentation(m_Handle,
+                m_State.logicalSize.x, m_State.logicalSize.y,
+                m_State.presentationMode
+            );
+        }
 
-        SDL_SetRenderLogicalPresentation(m_Handle,
-            m_Config.logicalSize.x, m_Config.logicalSize.y,
-            SDL_LOGICAL_PRESENTATION_LETTERBOX
-        );
+        SDL_SetRenderVSync(m_Handle, m_State.vsync ? 1 : 0);
     }
 
     void Renderer::Terminate() {
+        if (!m_Handle) return;
+
+        Flush();
+
         SDL_DestroyRenderer(m_Handle);
+        m_Handle = nullptr;
+    }
+
+    void Renderer::Flush() {
+        m_Batch.Flush(m_Handle);
     }
 
     void Renderer::Present() {
+        Flush();
         SDL_RenderPresent(m_Handle);
     }
 
-    void Renderer::SetDrawColor(Color color) {
-        SDL_SetRenderDrawColor(m_Handle,
-            color.r, color.g, color.b, color.a
-        );
-    }
-
-    void Renderer::SetClearColor(Color color) {
-        m_Config.clearColor = color;
-    }
-
     void Renderer::Clear() {
-        SetDrawColor(m_Config.clearColor);
+        Flush();
+
+        Color color = m_State.clearColor;
+        SDL_SetRenderDrawColor(m_Handle,
+            color.r, color.g, color.b, color.a 
+        );
         SDL_RenderClear(m_Handle);
     }
 
-    void Renderer::SetLogicalSize(Vector2 size) {
-        m_Config.logicalSize = size;
-        SDL_SetRenderLogicalPresentation(m_Handle, size.x, size.y, SDL_LOGICAL_PRESENTATION_LETTERBOX);
+    void Renderer::SetClearColor(Color color) {
+        m_State.clearColor = color;
     }
 
-    Vector2 Renderer::ScreenToLogical(Vector2 position) {
-        Vector2i windowSize = m_Window->GetSize();
-        Vector2 logicalSize = m_Config.logicalSize;
-
-        return {
-            position.x * (logicalSize.x / windowSize.x),
-            position.y * (logicalSize.y / windowSize.y)
-        };
+    
+    void Renderer::DrawRect(Vector2 position, Vector2 size, Color color) {
+        m_Batch.AddRect(position, size, color);
     }
 
-    Vector2 Renderer::GetLogicalSize() {
-        return m_Config.logicalSize;
-    }
-
-    void Renderer::DrawLine(Vector2 from, Vector2 to, Color color) {
-        SetDrawColor(color);
-        SDL_RenderLine(m_Handle,
-            from.x, from.y,
-            to.x, to.y
+    void Renderer::DrawText(std::string text, Vector2 pos, Color color) {
+        SDL_SetRenderDrawColor(m_Handle,
+            color.r, color.g, color.b, color.a 
         );
-    }
 
-    void Renderer::DrawDebug(Vector2 pos, std::string text, Color color) {
-        SetDrawColor(color);
         SDL_SetRenderScale(m_Handle, 0.45, 0.45);
         SDL_RenderDebugText(m_Handle,
             pos.x, pos.y,
@@ -82,12 +81,38 @@ namespace xse {
         SDL_SetRenderScale(m_Handle, 1, 1);
     }
 
-    void Renderer::DrawRect(Vector2 pos, Vector2 size, Color color) {
-        SDL_FRect rect {
-            pos.x, pos.y,
-            size.x, size.y
-        };
-        SetDrawColor(color);
-        SDL_RenderFillRect(m_Handle, &rect);
+    Vector2 Renderer::WindowToRender(Vector2 position) {
+        float x, y;
+        SDL_RenderCoordinatesFromWindow(m_Handle,
+            position.x, position.y,
+            &x, &y
+        );
+
+        return {x, y};
+    }
+
+    Vector2 Renderer::RenderToWindow(Vector2 position) {
+        float x, y;
+        SDL_RenderCoordinatesToWindow(m_Handle,
+            position.x, position.y,
+            &x, &y
+        );
+
+        return {x, y};
+    }
+
+    void Renderer::SetLogicalSize(Vector2i size) {
+        if (size.x <= 0 || size.y <= 0) return;
+
+        m_State.logicalSize = size;
+
+        if (m_State.useLogicalPresentation) {
+            SDL_SetRenderLogicalPresentation(
+                m_Handle,
+                size.x,
+                size.y,
+                m_State.presentationMode
+            );
+        }
     }
 }
