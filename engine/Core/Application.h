@@ -46,6 +46,7 @@ namespace xse {
             void ConsumeTime();
 
             void DoFixedUpdate();
+            void DoRender(double deltaTime, double framePercent);
             void DoUnlockedUpdate(double deltaTime);
 
         protected:
@@ -54,8 +55,8 @@ namespace xse {
             virtual void OnInitialization() {}
             virtual void OnTermination() {}
             
-            virtual void OnUpdate(float deltaTime) {}
-            virtual void OnRender(float deltaTime) {}
+            virtual void OnUpdate() {}
+            virtual void OnRender(float deltaTime) {} // ! Deprecate?
             virtual void OnEvent(Event& event) {}
         
         public:

@@ -2,8 +2,6 @@
 #include "Graphics/Renderer.h"
 #include "Math/Vector2.h"
 #include "Scene/Scene.h"
-#include "Input/Input.h"
-#include "Input/InputType.h"
 #include "Scene/Director.h"
 #include "Core/Application.h"
 
@@ -14,13 +12,6 @@ namespace game {
         m_Position = position;
         m_Velocity = velocity;
         m_Color = color;
-    }
-
-    void BenchmarkComponent::always_unlocked_update(double deltaTime) {
-        if (xse::Input::WasKeyPressed(xse::KeyCode::Enter)) {
-            scene->paused = !paused;
-            paused = !paused;
-        }
     }
 
     void BenchmarkComponent::update() {
@@ -52,7 +43,7 @@ namespace game {
         }
     }
 
-    void BenchmarkComponent::render(double deltaTime) {
+    void BenchmarkComponent::render() {
         xse::Renderer::DrawRect(m_Position, m_Size, m_Color);
     }
 }

@@ -1,16 +1,25 @@
 #include "Scene.h"
+#include "Component.h"
 #include "Entity.h"
 #include <algorithm>
 #include <vector>
 
 namespace xse {
-    Scene::Scene() {}
+    Scene::Scene() {
+        director = nullptr;
+        SortDepth = 0.0;
+    }
+
     Scene::~Scene() {
         for (Entity* entity : Entities) {
             delete entity;
         }
 
         Entities.clear();
+    }
+
+    void Scene::AddComponent(Component *component) {
+        Components.push_back(component);
     }
 
     Entity* Scene::CreateEntity() {
@@ -20,58 +29,87 @@ namespace xse {
         Entities.push_back(entity);
         return entity;
     }
-
-    void Scene::always_update() {
-        for (Entity* entity : Entities) {
-            entity->AlwaysUpdate();
+    
+    void Scene::Update() {
+        for (Component* component : Components) {
+            component->update();
         }
     }
 
-    void Scene::always_unlocked_update(double deltaTime) {
-        for (Entity* entity : Entities) {
-            entity->AlwaysUnlockedUpdate(deltaTime);
+    void Scene::AlwaysUpdate() {
+        for (Component* component : Components) {
+            component->always_update();
         }
+
+        FlushDeletedComponents();
+        FlushDeletedEntities();
     }
 
-    void Scene::update() {
-        for (Entity* entity : Entities) {
-            entity->Update();
+    void Scene::Render(double deltaTime, double framePercent) {
+        for (Component* component : Components) {
+            component->render();
         }
     }
-
-    void Scene::unlocked_update(double deltaTime) {
-        for (Entity* entity : Entities) {
-            entity->UnlockedUpdate(deltaTime);
+    
+    void Scene::UnlockedUpdate(double deltaTime) {
+        for (Component* component : Components) {
+            component->unlocked_update();
         }
     }
-
-    void Scene::render(double deltaTime) {
-        for (Entity* entity : Entities) {
-            entity->Render(deltaTime);
+    
+    void Scene::AlwaysUnlockedUpdate(double deltaTime) {
+        for (Component* component : Components) {
+            component->always_unlocked_update();
         }
     }
 
     void Scene::DestroyEntity(Entity* entity) {
-        if (!entity || entity->m_DestroyQueued)
-            return;
+        if (!entity || entity->deleted) return;
 
-        entity->m_DestroyQueued = true;
-        m_PendingDestroy.push_back(entity);
+        entity->deleted = true;
+        m_AnyDeletedEntities = true;
     }
 
-    void Scene::ProcessDestroyQueue() {
-        if (m_PendingDestroy.empty())
-            return;
+    void Scene::FlushDeletedEntities() {
+        if (!m_AnyDeletedEntities) return;
 
-        std::vector<Entity*> pending;
-        pending.swap(m_PendingDestroy);
+        for (auto it = Entities.begin(); it != Entities.end();) {
+            Entity* entity = *it;
 
-        std::erase_if(Entities, [](Entity* entity) {
-            return entity->m_DestroyQueued;
-        });
+            if (!entity->deleted) {
+                ++it;
+                continue;
+            }
 
-        for (Entity* entity : pending) {
+            for (Component* component : entity->components) {
+                std::erase(Components, component);
+            }
+
+            it = Entities.erase(it);
+
             delete entity;
+        }
+
+        m_AnyDeletedEntities = false;
+    }
+
+    void Scene::FlushDeletedComponents() {
+        for (auto it = Components.begin(); it != Components.end();) {
+            Component* component = *it;
+
+            if (!component->deleted) {
+                ++it;
+                continue;
+            }
+
+            Entity* owner = component->entity;
+            if (owner) {
+                owner->Remove(component);
+            }
+
+            it = Components.erase(it);
+
+            delete component;
         }
     }
 }

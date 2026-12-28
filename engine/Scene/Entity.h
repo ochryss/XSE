@@ -7,24 +7,24 @@ namespace xse {
 
     class Entity {
         public:
+            bool deleted = false;
+            
             ~Entity();
 
-            bool m_DestroyQueued = false;
             Scene* scene;
             std::vector<Component*> components;
 
             void Add(Component* component);
+            void Remove(Component* component);
             
             template<typename T>
             T* GetComponent();
 
-            void AlwaysUpdate();
-            void Update();
+            template<typename T>
+            std::vector<T*> GetAllComponents();
 
-            void AlwaysUnlockedUpdate(double deltaTime);
-            void UnlockedUpdate(double deltaTime);
-
-            void Render(double deltaTime);
+            template<typename T, typename... Params>
+            T* AddComponent(Params&&... params);
     };
 }
 

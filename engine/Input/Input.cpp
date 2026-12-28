@@ -10,8 +10,6 @@
 #include "Core/Application.h"
 #include "Core/Window.h"
 #include <cstddef>
-#include <iostream>
-#include <ostream>
 #include <stdbool.h>
 
 namespace xse {

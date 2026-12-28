@@ -1,10 +1,27 @@
 #include "Component.h"
 #include "Entity.h"
-#include <algorithm>
+#include "Scene.h"
+#include "Director.h"
 
 namespace xse {
     Component::Component() {
         // TODO
+    }
+
+    double Component::DeltaTime() {
+        return director->deltaTime;
+    }
+
+    double Component::FramePercent() {
+        return director->framePercent;
+    }
+
+    double Component::TimeScale() {
+        return timescale;
+    }
+
+    Scene* Component::GetScene(std::string name) {
+        return director->FindScene(name);
     }
 
     void Component::Destroy() {
@@ -13,14 +30,6 @@ namespace xse {
     }
 
     void Component::Remove() {
-        if (!entity) return;
-
-        auto& componentList = entity->components;
-        auto it = std::find(componentList.begin(), componentList.end(), this);
-
-        if (it != componentList.end())
-            componentList.erase(it);
-
-        delete this;
+        deleted = true;
     }
 }

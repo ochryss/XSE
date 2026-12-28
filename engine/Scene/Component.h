@@ -1,5 +1,7 @@
 #pragma once
 #include <cstddef>
+#include <string>
+#include <vector>
 
 namespace xse {
     class Entity;
@@ -7,8 +9,13 @@ namespace xse {
     class Director;
 
     class Component {
+        private:
+            Component& operator=(const Component& rhs);
+            Component(const Component& rhs);
+        
         public:
-            bool enabled = false;
+            bool deleted = false;
+            bool enabled = true;
 
             Entity* entity = NULL;
             Scene* scene = NULL;
@@ -16,11 +23,30 @@ namespace xse {
 
             double timescale = 1;
 
-            // double DeltaTime();
-            // double TimeScale();
+            double DeltaTime();
+            double FramePercent();
+            double TimeScale();
 
             Component();
             virtual ~Component() = default;
+
+            // * Entity Shortcuts
+            template<typename T>
+            T* GetComponent();
+
+            template<typename T>
+            std::vector<T*> GetAllComponents();
+
+            template<typename T, typename... Params>
+            T* AddComponent(Params&&... params);
+            // *
+
+            // * Scene Shortcut
+            template<typename T, typename... Params>
+            T* Create(Params&&... params);
+            // *
+            
+            Scene* GetScene(std::string name);
 
             void Destroy();
             void Remove();
@@ -33,9 +59,11 @@ namespace xse {
             virtual void always_update(){}
             virtual void update(){}
 
-            virtual void always_unlocked_update(double deltaTime){}
-            virtual void unlocked_update(double deltaTime){}
+            virtual void always_unlocked_update(){}
+            virtual void unlocked_update(){}
 
-            virtual void render(double deltaTime){}
+            virtual void render(){}
     };
 }
+
+#include "ComponentTemplateImpl.h"

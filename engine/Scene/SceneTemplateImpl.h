@@ -10,6 +10,7 @@ namespace xse {
         component->entity = owner;
         component->scene = this;
         component->director = director;
+        AddComponent(component);
 
         owner->Add(component);
         component->init(std::forward<Params>(args)...);

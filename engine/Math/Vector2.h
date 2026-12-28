@@ -1,5 +1,6 @@
 #pragma once
 #include <cmath>
+#include <cstdlib>
 #include <string>
 
 namespace xse {
@@ -29,6 +30,10 @@ namespace xse {
             if (len > 0.0f) { return *this / len; }
 
             return {0.0f, 0.0f};
+        }
+
+        BaseVector2 Absolute() const {
+            return {std::abs(x), std::abs(y)};
         }
 
         constexpr float Dot(const BaseVector2& other) const {

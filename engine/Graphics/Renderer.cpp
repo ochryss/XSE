@@ -6,11 +6,13 @@
 #include "RenderBatch.h"
 #include "SDL3/SDL_render.h"
 #include <cassert>
+#include <vector>
 
 namespace xse {
     SDL_Renderer* Renderer::m_Handle = nullptr;
     RendererConfig Renderer::m_State{};
     RenderBatch Renderer::m_Batch{};
+    std::vector<TextBatch> Renderer::m_Texts{};
 
     void Renderer::Initialize(Window* window, const RendererConfig &config) {
         assert(window);
@@ -29,6 +31,7 @@ namespace xse {
         }
 
         SDL_SetRenderVSync(m_Handle, m_State.vsync ? 1 : 0);
+        SDL_SetRenderDrawBlendMode(m_Handle, SDL_BLENDMODE_BLEND);
     }
 
     void Renderer::Terminate() {
@@ -42,6 +45,20 @@ namespace xse {
 
     void Renderer::Flush() {
         m_Batch.Flush(m_Handle);
+        for (TextBatch txt : m_Texts) {
+            SDL_SetRenderDrawColor(m_Handle,
+                txt.color.r, txt.color.g, txt.color.b, txt.color.a 
+            );
+
+            SDL_SetRenderScale(m_Handle, 0.45, 0.45);
+            SDL_RenderDebugText(m_Handle,
+                txt.pos.x, txt.pos.y,
+                txt.text.c_str()
+            );
+            SDL_SetRenderScale(m_Handle, 1, 1);
+        }
+
+        m_Texts.clear();
     }
 
     void Renderer::Present() {
@@ -69,16 +86,7 @@ namespace xse {
     }
 
     void Renderer::DrawText(std::string text, Vector2 pos, Color color) {
-        SDL_SetRenderDrawColor(m_Handle,
-            color.r, color.g, color.b, color.a 
-        );
-
-        SDL_SetRenderScale(m_Handle, 0.45, 0.45);
-        SDL_RenderDebugText(m_Handle,
-            pos.x, pos.y,
-            text.c_str()
-        );
-        SDL_SetRenderScale(m_Handle, 1, 1);
+        m_Texts.push_back({text, pos, color});
     }
 
     Vector2 Renderer::WindowToRender(Vector2 position) {

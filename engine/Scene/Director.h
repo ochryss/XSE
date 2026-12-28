@@ -16,12 +16,14 @@ namespace xse {
             Director();
             ~Director();
 
+            double deltaTime;
+            double framePercent;
+
             Scene* CreateScene(std::string name, double sortDepth);
             Scene* FindScene(std::string name);
 
             void Update();
+            void Render(double deltaTime, double framePercent);
             void UnlockedUpdate(double deltaTime);
-
-            void Render(double deltaTime);
     };
 }

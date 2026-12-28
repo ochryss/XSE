@@ -9,7 +9,7 @@ namespace game {
 
         public:
             void init(const std::string sceneName);
-            void unlocked_update(double deltaTime);
-            void render(double deltaTime);
+            void unlocked_update() override;
+            void render() override;
     };
 }

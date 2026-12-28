@@ -18,9 +18,7 @@ namespace game {
 
             void init(xse::Vector2 position, xse::Vector2 velocity, xse::Color color = xse::Colors::Black);
 
-            void always_unlocked_update(double deltaTime) override;
-
             void update() override;
-            void render(double deltaTime) override;
+            void render() override;
     };
 }

@@ -1,4 +1,5 @@
 #include "Application.h"
+#include "Core/Application.h"
 #include "Core/Logger.h"
 #include "SDL3/SDL_timer.h"
 #include "Window.h"
@@ -70,6 +71,7 @@ namespace xse {
             }
 
             int64_t consumedDT = deltaTime;
+            
             const uint64_t beforeUpdateLoop = SDL_GetPerformanceCounter();
             while (m_UpdateAccumulator >= m_DesiredFrametime) {
                 m_UpdateAccumulator -= m_DesiredFrametime;
@@ -90,26 +92,32 @@ namespace xse {
             const uint64_t beforeRender = SDL_GetPerformanceCounter();
             Renderer::Clear();
 
-            double rdt = (double)deltaTime / m_TickFrequency; // Delta Time in seconds
-            double rft = (double)m_UpdateAccumulator / m_DesiredFrametime;
+            double deltaTimeSeconds = (double)deltaTime / m_TickFrequency; // Delta Time in seconds
+            double framePercent = (double)m_UpdateAccumulator / m_DesiredFrametime;
             
-            OnRender(rdt);
-            m_Director->Render(rdt);
+            DoRender(deltaTimeSeconds, framePercent);
 
             Renderer::Present();
             const uint64_t afterRender = SDL_GetPerformanceCounter();
             float deltaRender = ((double)(afterRender - beforeRender) / m_TickFrequency);
-            Logger::Log(Logger::Level::Info, ("Took " + std::to_string(deltaRender) + "s to render; | ( Total: " + std::to_string(rdt) +"s )").c_str());
+            Logger::Log(Logger::Level::Info, ("Took " + std::to_string(deltaRender) + "s to render; | ( Total: " + std::to_string(deltaTimeSeconds) +"s )").c_str());
             Logger::Log(Logger::Level::Info, "-----------------------------------------");
         }
     }
 
     void Application::DoFixedUpdate() {
+        OnUpdate();
+
         m_Director->Update();
+    }
+
+    void Application::DoRender(double deltaTime, double framePercent) {
+        OnRender(deltaTime);
+
+        m_Director->Render(deltaTime, framePercent);
     }
     
     void Application::DoUnlockedUpdate(double deltaTime) {
-        OnUpdate(deltaTime);
         m_Director->UnlockedUpdate(deltaTime);
     }
 

@@ -12,6 +12,11 @@ namespace xse {
             void Flush(SDL_Renderer* renderer);
             void Clear();
 
+            // * DEBUG
+            int GetVertices() { return m_Vertices.size(); }
+            int GetTriangles() { return m_Indices.size() / 3; }
+            // *
+
         private:
             std::vector<SDL_Vertex> m_Vertices;
             std::vector<int> m_Indices;
