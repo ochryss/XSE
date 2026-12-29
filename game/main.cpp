@@ -1,12 +1,12 @@
+#include "Event/Event.h"
 #include "Event/KeyboardEvent.h"
+#include "Input/Input.h"
 #include "Input/InputType.h"
-#include "Math/Color.h"
-#include "Math/Vector2.h"
 #include "Scene/Entity.h"
 #include "Scene/Scene.h"
+#include "Utils/BenchmarkSystem.h"
 #include "XSE.h"
 
-#include "Benchmark/BenchmarkComponent.h"
 #include "Benchmark/DebugComponent.h"
 #include <cassert>
 #include <string>
@@ -16,6 +16,11 @@ namespace game {
     class GameTest : public Application {
         public:
             Scene* benchmarkScene;
+            BenchmarkSystem System{{
+                .initialAmount = 0,
+                .linearIncrement = 1,
+                .maximumAmount = 64
+            }};
 
         public:
             GameTest(ApplicationSpecification spec) : Application(spec) {}
@@ -24,8 +29,15 @@ namespace game {
                 Director* director = GetDirector();
 
                 benchmarkScene = director->CreateScene("ECS TEST", 2);
+                System.Start(benchmarkScene);
+
                 Scene* debugScene = director->CreateScene("DEBUG SCENE", 1);
                 debugScene->Create<DebugComponent>("ECS TEST");
+            }
+
+            void OnUpdate() override {
+                if (benchmarkScene->paused) return;
+                System.Update();
             }
 
             void OnEvent(Event &event) override {
@@ -38,18 +50,8 @@ namespace game {
                 dispatcher.Dispatch<KeyPressEvent>([this](KeyPressEvent& e) {
                     switch (e.GetKey()) {
                         case xse::KeyCode::Enter: {
-                            Scene* scene = GetDirector()->FindScene("ECS TEST");
-                            assert(scene);
-
-                            scene->paused = !scene->paused;
-                            break;
-                        }
-                        case xse::KeyCode::Insert: {
-                            benchmarkScene->Create<BenchmarkComponent>(
-                                Vector2(0, 0),
-                                Vector2(1, 1),
-                                Colors::White
-                            );
+                            assert(benchmarkScene);
+                            benchmarkScene->paused = !benchmarkScene->paused;
                             break;
                         }
                         default: break;

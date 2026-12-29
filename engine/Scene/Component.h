@@ -31,25 +31,25 @@ namespace xse {
             virtual ~Component() = default;
 
             // * Entity Shortcuts
-            template<typename T>
-            T* GetComponent();
+                template<typename T>
+                T* GetComponent();
 
-            template<typename T>
-            std::vector<T*> GetAllComponents();
+                template<typename T>
+                std::vector<T*> GetAllComponents();
 
-            template<typename T, typename... Params>
-            T* AddComponent(Params&&... params);
+                template<typename T, typename... Params>
+                T* AddComponent(Params&&... params);
             // *
 
             // * Scene Shortcut
-            template<typename T, typename... Params>
-            T* Create(Params&&... params);
+                template<typename T, typename... Params>
+                T* Create(Params&&... params);
             // *
             
             Scene* GetScene(std::string name);
 
-            void Destroy();
-            void Remove();
+            void Destroy(); // Destroy owner Entity
+            void Remove(); // Destroy itself
 
             void init(){}
 

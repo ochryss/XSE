@@ -27,7 +27,7 @@ namespace xse {
             Director* m_Director = nullptr;
             
             bool m_IsTerminated = false;
-            float m_TimeScale = 1;
+            int m_TimeScale = 1;
 
             Uint64 m_TickFrequency = 0;
             Uint64 m_LastTime = 0;

@@ -1,9 +1,8 @@
 #include "BenchmarkComponent.h"
-#include "Graphics/Renderer.h"
+#include "Input/Input.h"
+#include "Input/InputType.h"
+#include "Renderer/Renderer.h"
 #include "Math/Vector2.h"
-#include "Scene/Scene.h"
-#include "Scene/Director.h"
-#include "Core/Application.h"
 
 namespace game {
     BenchmarkComponent::~BenchmarkComponent() = default;
@@ -14,11 +13,14 @@ namespace game {
         m_Color = color;
     }
 
-    void BenchmarkComponent::update() {
-        const float timescale = director->app->GetTimeScale();
-        xse::Vector2i screenSize = xse::Renderer::GetLogicalSize();
+    void BenchmarkComponent::unlocked_update() {
+        if (xse::Input::IsKeyPressed(xse::KeyCode::Delete)) {
+            Destroy();
+        }
+    }
 
-        m_Position += m_Velocity * timescale;
+    void BenchmarkComponent::update() {
+        xse::Vector2i screenSize = xse::Renderer::GetState().logicalSize;
 
         // Horizontal collision
         if (m_Position.x < 0) {
@@ -41,9 +43,14 @@ namespace game {
             m_Position.y = screenSize.y - m_Size.y;
             m_Velocity.y *= -1;
         }
+        
+        m_Position += m_Velocity;
     }
 
     void BenchmarkComponent::render() {
-        xse::Renderer::DrawRect(m_Position, m_Size, m_Color);
+        // * 6.556 Vertices & 3.278 indices per Entity
+        for (int i = 0; i < 1'639; i++) {
+            xse::Renderer::DrawRectangle(m_Position, m_Size, m_Color);
+        }
     }
 }

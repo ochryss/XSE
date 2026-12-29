@@ -1,6 +1,6 @@
 #include "Core/Application.h"
 #include "DebugComponent.h"
-#include "Graphics/Renderer.h"
+#include "Renderer/Renderer.h"
 #include "Input/Input.h"
 #include "Input/InputType.h"
 #include "Math/Color.h"
@@ -35,12 +35,13 @@ namespace game {
             componentCount = scene->Components.size();
         }
 
-        xse::Renderer::DrawRect({0,0}, {120, 30}, {0, 0, 0, 150});
-        xse::Renderer::DrawText("MSPF: " + std::to_string(DeltaTime()) + "ms", {0, 0}, xse::Colors::White);
+        xse::Renderer::DrawRectangle({0,0}, {120, 35}, {0, 0, 0, 150});
+        xse::Renderer::DrawText("MSPF: " + std::to_string(DeltaTime()*1000) + "ms", {0, 0}, xse::Colors::White);
         xse::Renderer::DrawText("Frame Percent: " + std::to_string(FramePercent()) + "%", {0, 10}, xse::Colors::White);
-        xse::Renderer::DrawText("Tris: " + std::to_string(xse::Renderer::GetTriangles()) + " | Verts: " + std::to_string(xse::Renderer::GetVertices()), {0, 20}, xse::Colors::White);
+        xse::Renderer::DrawText("Tris: " + std::to_string(xse::Renderer::IndicesCount()/3) + " | Verts: " + std::to_string(xse::Renderer::VerticesCount()), {0, 20}, xse::Colors::White);
 
-        xse::Renderer::DrawText("Entities: " + std::to_string(entityCount), {0, 40}, xse::Colors::White);
-        xse::Renderer::DrawText("Components: " + std::to_string(componentCount), {0, 50}, xse::Colors::White);
+        xse::Renderer::DrawText("Timescale: " + std::to_string(currentTimeScale)+"x", {0, 40}, xse::Colors::White);
+        xse::Renderer::DrawText("Entities: " + std::to_string(entityCount), {0, 50}, xse::Colors::White);
+        xse::Renderer::DrawText("Components: " + std::to_string(componentCount), {0, 60}, xse::Colors::White);
     }
 }

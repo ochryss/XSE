@@ -1,11 +1,11 @@
 #include "Application.h"
-#include "Core/Application.h"
 #include "Core/Logger.h"
 #include "SDL3/SDL_timer.h"
 #include "Window.h"
-#include "Graphics/Renderer.h"
+#include "Renderer/Renderer.h"
 #include "Input/Input.h"
 #include "Event/Event.h"
+#include "Math/Math.h"
 #include <cstdint>
 #include <string>
 
@@ -31,7 +31,7 @@ namespace xse {
         m_Director = new Director();
         m_Director->app = this;
 
-        Renderer::Initialize(m_Window, {
+        Renderer::Initialize(&m_Window->GetHandle(), {
             .useLogicalPresentation = true,
             .logicalSize = { m_Specification.logicalWidth, m_Specification.logicalHeight },
             .vsync = m_Specification.vsync
@@ -52,8 +52,8 @@ namespace xse {
         m_LastTime = SDL_GetPerformanceCounter();
         m_UpdateAccumulator = 0;
 
-        m_FixedDeltaTime = m_TickFrequency / 30;
-        m_DesiredFrametime = m_TickFrequency / 30;
+        m_FixedDeltaTime = m_TickFrequency / 60;
+        m_DesiredFrametime = m_TickFrequency / 60;
 
         OnInitialization();
 
@@ -63,14 +63,17 @@ namespace xse {
 
             const uint64_t currentTime = SDL_GetPerformanceCounter();
             uint64_t deltaTime = currentTime - m_LastTime;
+            int64_t consumedDT = deltaTime;
             m_LastTime = currentTime;
 
+            deltaTime *= m_TimeScale;
             m_UpdateAccumulator += deltaTime;
-            if (m_UpdateAccumulator > m_TickFrequency /4) {
-                m_UpdateAccumulator = m_TickFrequency /4;
-            }
 
-            int64_t consumedDT = deltaTime;
+            // Prevent a spiral of death
+            if (m_UpdateAccumulator > m_DesiredFrametime*8 * math::at_least(m_TimeScale, 1)) {
+                m_UpdateAccumulator = m_DesiredFrametime + m_UpdateAccumulator%m_DesiredFrametime;
+                deltaTime = m_DesiredFrametime;
+            }
             
             const uint64_t beforeUpdateLoop = SDL_GetPerformanceCounter();
             while (m_UpdateAccumulator >= m_DesiredFrametime) {
@@ -90,14 +93,14 @@ namespace xse {
             if (consumedDT > 0) DoUnlockedUpdate((double)consumedDT / m_TickFrequency);
 
             const uint64_t beforeRender = SDL_GetPerformanceCounter();
-            Renderer::Clear();
+            Renderer::BeginFrame();
 
             double deltaTimeSeconds = (double)deltaTime / m_TickFrequency; // Delta Time in seconds
             double framePercent = (double)m_UpdateAccumulator / m_DesiredFrametime;
             
             DoRender(deltaTimeSeconds, framePercent);
 
-            Renderer::Present();
+            Renderer::EndFrame();
             const uint64_t afterRender = SDL_GetPerformanceCounter();
             float deltaRender = ((double)(afterRender - beforeRender) / m_TickFrequency);
             Logger::Log(Logger::Level::Info, ("Took " + std::to_string(deltaRender) + "s to render; | ( Total: " + std::to_string(deltaTimeSeconds) +"s )").c_str());

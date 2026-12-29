@@ -16,10 +16,13 @@ namespace xse {
     };
 
     struct RendererState {
-        bool vsync;
-        
-        Vector2i logicalSize;
-        Color clearColor;
-        Color currentColor;
+        bool useLogicalPresentation = false;
+        Vector2i logicalSize = { 320, 180 };
+
+        SDL_RendererLogicalPresentation presentationMode =
+            SDL_LOGICAL_PRESENTATION_LETTERBOX;
+
+        bool vsync = false;
+        Color clearColor = {40, 40, 40};
     };
 }

@@ -2,13 +2,25 @@
 
 namespace xse {
     struct Color {
-        int r, g, b, a = 255;
+        float r, g, b, a = 255;
 
-        constexpr Color(int r, int g, int b) : r(r), g(g), b(b), a(255) {}
+        constexpr Color(int r, int g, int b) : r(r), g(g), b(b), a(255.0f) {}
         constexpr Color(int r, int g, int b, int a) : r(r), g(g), b(b), a(a) {}
 
-        Color Inverted() { return Color(255,255,255) - *this; }
+        constexpr Color(float r, float g, float b) : r(r), g(g), b(b), a(255.0f) {}
+        constexpr Color(float r, float g, float b, float a) : r(r), g(g), b(b), a(a) {}
+        
+        Color Normalized() const { return *this / 255; }
+        void Normalize() { *this = Normalized(); }
+
+        Color Inverted() const { return Color(255,255,255) - *this; }
         void Invert() { *this = Inverted(); }
+
+        Color Clamped(float min, float max, bool clampAlpha = false);
+        void Clamp(float min, float max, bool clampAlpha = false) { *this = Clamped(min, max, clampAlpha); }
+
+        Color Clamped(int min, int max, bool clampAlpha = false);
+        void Clamp(int min, int max, bool clampAlpha = false) { *this = Clamped(min, max, clampAlpha); }
 
         bool operator==(const Color& other) { return r == other.r && g == other.g && b == other.b && a == other.a; }
         bool operator!=(const Color& other) { return r != other.r || g != other.g || b != other.b || a != other.a; }

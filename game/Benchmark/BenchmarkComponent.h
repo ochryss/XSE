@@ -9,7 +9,6 @@ namespace game {
             xse::Vector2 m_Position;
             xse::Vector2 m_Velocity;
             xse::Vector2 m_Size = {8, 8};
-            bool paused = false; // Hacky
 
             xse::Color m_Color = xse::Colors::Black;
         
@@ -19,6 +18,7 @@ namespace game {
             void init(xse::Vector2 position, xse::Vector2 velocity, xse::Color color = xse::Colors::Black);
 
             void update() override;
+            void unlocked_update() override;
             void render() override;
     };
 }
