@@ -1,6 +1,7 @@
 #pragma once
 #include "SDL3/SDL_stdinc.h"
 #include <algorithm>
+#include <cstdint>
 #include <string>
 
 namespace xse {
@@ -13,7 +14,6 @@ namespace xse {
         bool vsync = false;
     };
 
-    //class SceneManager;
     class Director;
     class Window;
     class Event;
@@ -42,8 +42,9 @@ namespace xse {
             void ProcessEvents();
             void HandleEvent(Event& event);
 
-            void AccumulateTime();
-            void ConsumeTime();
+            int64_t GetFrameTime();
+            void AccumulateTime(int64_t& deltaTime);
+            void ConsumeTime(int64_t deltaTime);
 
             void DoFixedUpdate();
             void DoRender(double deltaTime, double framePercent);

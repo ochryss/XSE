@@ -1,4 +1,5 @@
 #include "Application.h"
+#include "Core/Application.h"
 #include "Core/Logger.h"
 #include "SDL3/SDL_timer.h"
 #include "Window.h"
@@ -58,66 +59,81 @@ namespace xse {
         OnInitialization();
 
         while (!m_IsTerminated) {
+            Logger::Log(Logger::Level::Info, "-----------------------------------------");
             Input::BeginFrame();
             m_Window->ProcessEvents();
 
-            const uint64_t currentTime = SDL_GetPerformanceCounter();
-            uint64_t deltaTime = currentTime - m_LastTime;
-            int64_t consumedDT = deltaTime;
-            m_LastTime = currentTime;
+            int64_t deltaTime = GetFrameTime();
 
-            deltaTime *= m_TimeScale;
-            m_UpdateAccumulator += deltaTime;
-
-            // Prevent a spiral of death
-            if (m_UpdateAccumulator > m_DesiredFrametime*8 * math::at_least(m_TimeScale, 1)) {
-                m_UpdateAccumulator = m_DesiredFrametime + m_UpdateAccumulator%m_DesiredFrametime;
-                deltaTime = m_DesiredFrametime;
-            }
-            
-            const uint64_t beforeUpdateLoop = SDL_GetPerformanceCounter();
-            while (m_UpdateAccumulator >= m_DesiredFrametime) {
-                m_UpdateAccumulator -= m_DesiredFrametime;
-                DoFixedUpdate();
-
-                if (consumedDT > m_DesiredFrametime) {
-                    DoUnlockedUpdate(m_FixedDeltaTime);
-                    consumedDT -= m_DesiredFrametime;
-                }
-            }
-            const uint64_t afterUpdateLoop = SDL_GetPerformanceCounter();
-            float deltaUpdateLoop = ((double)(afterUpdateLoop - beforeUpdateLoop) / m_TickFrequency);
-            Logger::Log(Logger::Level::Info, ("Took " + std::to_string(deltaUpdateLoop) + "s to update;").c_str());
-
-            // ! May not be the best thing to do here lol
-            if (consumedDT > 0) DoUnlockedUpdate((double)consumedDT / m_TickFrequency);
-
-            const uint64_t beforeRender = SDL_GetPerformanceCounter();
-            Renderer::BeginFrame();
+            AccumulateTime(deltaTime);
+            ConsumeTime(deltaTime);
 
             double deltaTimeSeconds = (double)deltaTime / m_TickFrequency; // Delta Time in seconds
             double framePercent = (double)m_UpdateAccumulator / m_DesiredFrametime;
             
             DoRender(deltaTimeSeconds, framePercent);
-
-            Renderer::EndFrame();
-            const uint64_t afterRender = SDL_GetPerformanceCounter();
-            float deltaRender = ((double)(afterRender - beforeRender) / m_TickFrequency);
-            Logger::Log(Logger::Level::Info, ("Took " + std::to_string(deltaRender) + "s to render; | ( Total: " + std::to_string(deltaTimeSeconds) +"s )").c_str());
-            Logger::Log(Logger::Level::Info, "-----------------------------------------");
         }
+    }
+
+    int64_t Application::GetFrameTime() {
+        const int64_t currentTime = SDL_GetPerformanceCounter();
+        int64_t deltaTime = currentTime - m_LastTime;
+        m_LastTime = currentTime;
+
+        return deltaTime;
+    }
+
+    void Application::AccumulateTime(int64_t& deltaTime) {
+        deltaTime *= m_TimeScale;
+        m_UpdateAccumulator += deltaTime;
+
+        // Prevent a spiral of death
+        if (m_UpdateAccumulator > m_DesiredFrametime * 8 * math::at_least(m_TimeScale, 1)) {
+            m_UpdateAccumulator = m_DesiredFrametime + m_UpdateAccumulator%m_DesiredFrametime;
+            deltaTime = m_DesiredFrametime;
+        }
+    }
+
+    void Application::ConsumeTime(int64_t deltaTime) {
+        const uint64_t beforeUpdateLoop = SDL_GetPerformanceCounter();
+        int64_t consumedDT = deltaTime;
+
+        while (m_UpdateAccumulator >= m_DesiredFrametime) {
+            m_UpdateAccumulator -= m_DesiredFrametime;
+            DoFixedUpdate();
+
+            if (consumedDT > m_DesiredFrametime) {
+                DoUnlockedUpdate(m_FixedDeltaTime);
+                consumedDT -= m_DesiredFrametime;
+            }
+        }
+        
+        if (consumedDT > 0) DoUnlockedUpdate((double)consumedDT / m_TickFrequency);
+        
+        const uint64_t afterUpdateLoop = SDL_GetPerformanceCounter();
+        float deltaUpdateLoop = ((double)(afterUpdateLoop - beforeUpdateLoop) / m_TickFrequency);
+        Logger::Log(Logger::Level::Info, ("Took " + std::to_string(deltaUpdateLoop) + "s to update;").c_str());
     }
 
     void Application::DoFixedUpdate() {
         OnUpdate();
-
         m_Director->Update();
     }
 
     void Application::DoRender(double deltaTime, double framePercent) {
-        OnRender(deltaTime);
+        const uint64_t beforeRender = SDL_GetPerformanceCounter();
 
+        Renderer::BeginFrame();
+
+        OnRender(deltaTime);
         m_Director->Render(deltaTime, framePercent);
+
+        Renderer::EndFrame();
+
+        // * Logging
+        const uint64_t afterRender = SDL_GetPerformanceCounter();
+        float deltaRender = ((double)(afterRender - beforeRender) / m_TickFrequency);
+        Logger::Log(Logger::Level::Info, ("Took " + std::to_string(deltaRender) + "s to render; | ( Total: " + std::to_string(deltaTime) +"s )").c_str());
     }
     
     void Application::DoUnlockedUpdate(double deltaTime) {
