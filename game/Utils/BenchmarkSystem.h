@@ -21,7 +21,7 @@ namespace game {
             int m_ColorDirection = 1;
 
             void LoopColor();
-            BenchmarkComponent* Create();
+            BenchmarkComponent* Create(int index);
         
         public:
             BenchmarkSystem(const BenchmarkConfig& config) : m_Config(config) {}

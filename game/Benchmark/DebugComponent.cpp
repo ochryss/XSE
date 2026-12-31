@@ -11,11 +11,11 @@
 #include <string>
 
 namespace game {
-    void DebugComponent::init(std::string sceneName) {
+    void DebugComponent::Init(std::string sceneName) {
         m_observedScene = sceneName;
     }
 
-    void DebugComponent::unlocked_update() {
+    void DebugComponent::UnlockedUpdate() {
         if (xse::Input::WasKeyPressed(xse::KeyCode::F3)) {
             scene->hidden = !scene->hidden;
         }
@@ -25,7 +25,7 @@ namespace game {
         director->app->SetTimeScale(std::max(currentTimeScale + delta, 0.0));
     }
 
-    void DebugComponent::render() {
+    void DebugComponent::Render() {
         double currentTimeScale = director->app->GetTimeScale();
         int entityCount = 0;
         int componentCount = 0;

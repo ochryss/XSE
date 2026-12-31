@@ -2,6 +2,7 @@
 #include "Event/KeyboardEvent.h"
 #include "Input/Input.h"
 #include "Input/InputType.h"
+#include "Scene/Component.h"
 #include "Scene/Entity.h"
 #include "Scene/Scene.h"
 #include "Utils/BenchmarkSystem.h"
@@ -10,6 +11,7 @@
 #include "Benchmark/DebugComponent.h"
 #include <cassert>
 #include <string>
+#include <vector>
 using namespace xse;
 
 namespace game {
@@ -17,9 +19,9 @@ namespace game {
         public:
             Scene* benchmarkScene;
             BenchmarkSystem System{{
-                .initialAmount = 0,
-                .linearIncrement = 1,
-                .maximumAmount = 64
+                .initialAmount = 10'000,
+                .linearIncrement = 0,
+                .maximumAmount = 500'000
             }};
 
         public:

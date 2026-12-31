@@ -1,10 +1,8 @@
 #include "BenchmarkSystem.h"
 #include "Benchmark/BenchmarkComponent.h"
 #include "Math/Vector2.h"
-#include "Renderer/Renderer.h"
 #include "Scene/Entity.h"
 #include "Scene/Scene.h"
-#include "Math/Math.h"
 
 namespace game {
     void BenchmarkSystem::LoopColor() {
@@ -16,11 +14,12 @@ namespace game {
         if (m_ColorDirection > 0 ? m_CurrentColor.b > 125 : m_CurrentColor.b < 1) m_ColorDirection *= -1;
     }
 
-    BenchmarkComponent* BenchmarkSystem::Create() {
+    BenchmarkComponent* BenchmarkSystem::Create(int index) {
         BenchmarkComponent* comp = m_Scene->Create<BenchmarkComponent>(
             xse::Vector2(0, 0),
             xse::Vector2(1, 1),
-            m_CurrentColor
+            m_CurrentColor,
+            index
         );
 
         return comp;
@@ -29,17 +28,16 @@ namespace game {
     void BenchmarkSystem::Start(xse::Scene* scene) {
         m_Scene = scene;
         for (int i = 0; i < m_Config.initialAmount && i < m_Config.maximumAmount; ++i) {
-            BenchmarkComponent* comp = Create();
+            BenchmarkComponent* comp = Create(i);
+            LoopColor();
         }
-
-        LoopColor();
     }
 
     void BenchmarkSystem::Update() {
         if (m_Scene->Entities.size() >= m_Config.maximumAmount) return;
 
         for (int i = 0; i < m_Config.linearIncrement; ++i) {
-            Create();
+            Create(0);
         }
 
         LoopColor();

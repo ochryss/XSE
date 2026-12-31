@@ -11,14 +11,24 @@ namespace game {
             xse::Vector2 m_Size = {8, 8};
 
             xse::Color m_Color = xse::Colors::Black;
+
+            int m_Lifetime = 0;
+            int m_StartLifetime = 0; // ! Hacky
+
+            // * Benchmark Settings
+            int m_MaxLifetime = 10'000; // How many loops this component will live on
+            bool m_IncreasingSpeed = false;
+
+            // * Drag 'n Drop Test
+            bool m_holding = false;
+            xse::Vector2 m_PosDelta;
         
         public:
             ~BenchmarkComponent();
 
-            void init(xse::Vector2 position, xse::Vector2 velocity, xse::Color color = xse::Colors::Black);
+            void Init(xse::Vector2 position, xse::Vector2 velocity, xse::Color color = xse::Colors::Black, int index = 0);
 
-            void update() override;
-            void unlocked_update() override;
-            void render() override;
+            void Update() override;
+            void Render() override;
     };
 }
