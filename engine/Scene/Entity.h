@@ -9,7 +9,7 @@ namespace xse {
         public:
             bool deleted = false;
             
-            ~Entity();
+            ~Entity() = default;
 
             Scene* scene;
             std::vector<Component*> components;

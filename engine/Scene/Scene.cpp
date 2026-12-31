@@ -1,6 +1,8 @@
 #include "Scene.h"
 #include "Component.h"
 #include "Entity.h"
+#include <algorithm>
+#include <iterator>
 #include <vector>
 
 namespace xse {
@@ -46,7 +48,7 @@ namespace xse {
         StartComponents();
 
         for (Component* component : CallbackList_Update) {
-            if (!component || component->deleted || !component->enabled) continue;
+            if (!component || !component->started || component->deleted || !component->enabled) continue;
             component->Update();
         }
     }
@@ -55,7 +57,7 @@ namespace xse {
         StartComponents();
 
         for (Component* component : CallbackList_AlwaysUpdate) {
-            if (!component || component->deleted || !component->enabled) continue;
+            if (!component || !component->started || component->deleted || !component->enabled) continue;
             component->AlwaysUpdate();
         }
 
@@ -74,7 +76,7 @@ namespace xse {
     
     void Scene::Render(double deltaTime, double framePercent) {
         for (Component* component : CallbackList_Render) {
-            if (!component || component->deleted || !component->enabled) continue;
+            if (!component || !component->started || component->deleted || !component->enabled) continue;
             component->Render();
         }
     }
@@ -101,31 +103,46 @@ namespace xse {
     }
     
     void Scene::FlushDeletedComponents() {
+        if (m_PendingComponents.empty()) return;
+
         for (Component* component : m_PendingComponents) {
             if (component->started)
                 component->End();
-
-            #define REMOVE_CALLBACKS(event) if (component->overrides_##event ) { std::erase(CallbackList_##event , component); }
-            ENUMERATE_COMPONENT_EVENTS(REMOVE_CALLBACKS)
-            #undef REMOVE_CALLBACKS
-
-            std::erase(Components, component);
-
-            if (component->entity)
-                component->entity->Remove(component);
-
-            delete component;
         }
+
+        for (Entity* entity : Entities) {
+            std::erase_if(entity->components, [](Component* component) {
+                return !component || component->deleted;
+            });
+        }
+
+        std::erase_if(Components, [](Component* component) {
+            return !component || component->deleted;
+        });
+
+        #define REMOVE_CALLBACKS(event) \
+            std::erase_if(CallbackList_##event, [](Component* component) { \
+                return !component || component->deleted; \
+            });
+
+        ENUMERATE_COMPONENT_EVENTS(REMOVE_CALLBACKS)
+        #undef REMOVE_CALLBACKS
+
+        for (Component* component : m_PendingComponents)
+            delete component;
 
         m_PendingComponents.clear();
     }
 
     void Scene::FlushDeletedEntities() {
-        for (Entity* entity : m_PendingEntities) {
-            std::erase(Entities, entity);
+        if (m_PendingEntities.empty()) return;
 
+        std::erase_if(Entities, [](Entity* entity) {
+            return !entity || entity->deleted;
+        });
+
+        for (Entity* entity : m_PendingEntities)
             delete entity;
-        }
 
         m_PendingEntities.clear();
     }

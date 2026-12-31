@@ -30,6 +30,6 @@ namespace xse {
     }
 
     void Component::Remove() {
-        deleted = true;
+        scene->DestroyComponent(this);
     }
 }
