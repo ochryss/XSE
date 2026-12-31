@@ -1,6 +1,7 @@
 #pragma once
 #include "Scene.h"
 #include "Entity.h"
+#include "Util/Util.h"
 #include <utility>
 
 namespace xse {
@@ -12,8 +13,12 @@ namespace xse {
         component->director = director;
         AddComponent(component);
 
+        #define REGISTER_CALLBACKS(event) if (IS_OVERRIDEN(Component, T, event)) { component->overrides_##event = true; CallbackList_##event .push_back(component); } else { component->overrides_##event = false; }
+        ENUMERATE_COMPONENT_EVENTS(REGISTER_CALLBACKS);
+        #undef REGISTER_CALLBACKS
+
         owner->Add(component);
-        component->init(std::forward<Params>(args)...);
+        component->Init(std::forward<Params>(args)...);
         return component;
     }
 

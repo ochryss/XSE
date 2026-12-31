@@ -8,8 +8,8 @@ namespace game {
             std::string m_observedScene;
 
         public:
-            void init(const std::string sceneName);
-            void unlocked_update() override;
-            void render() override;
+            void Init(const std::string sceneName);
+            void UnlockedUpdate() override;
+            void Render() override;
     };
 }

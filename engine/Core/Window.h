@@ -40,6 +40,6 @@ namespace xse {
             void SetSize(const Vector2i& size);
             Vector2i GetSize() const;
 
-            inline SDL_Window& GetHandle() { return *m_Handle; };
+            inline SDL_Window& GetHandle() const { return *m_Handle; };
     };
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include "Util/Util.h"
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -12,10 +13,16 @@ namespace xse {
         private:
             Component& operator=(const Component& rhs);
             Component(const Component& rhs);
+
+        public:
+            #define OVERRIDE_FLAG(event) bool overrides_##event = false;
+            ENUMERATE_COMPONENT_EVENTS(OVERRIDE_FLAG);
+            #undef OVERRIDE_FLAG
         
         public:
             bool deleted = false;
             bool enabled = true;
+            bool started = false;
 
             Entity* entity = NULL;
             Scene* scene = NULL;
@@ -31,38 +38,36 @@ namespace xse {
             virtual ~Component() = default;
 
             // * Entity Shortcuts
-            template<typename T>
-            T* GetComponent();
+                template<typename T>
+                T* GetComponent();
 
-            template<typename T>
-            std::vector<T*> GetAllComponents();
+                template<typename T>
+                std::vector<T*> GetAllComponents();
 
-            template<typename T, typename... Params>
-            T* AddComponent(Params&&... params);
+                template<typename T, typename... Params>
+                T* AddComponent(Params&&... params);
             // *
 
             // * Scene Shortcut
-            template<typename T, typename... Params>
-            T* Create(Params&&... params);
+                template<typename T, typename... Params>
+                T* Create(Params&&... params);
             // *
             
             Scene* GetScene(std::string name);
 
-            void Destroy();
-            void Remove();
+            void Destroy(); // Destroy owner Entity
+            void Remove(); // Destroy itself
 
-            void init(){}
+            void Init(){}
 
-            virtual void start(){}
-            virtual void end(){}
+            virtual void Start(){}
+            virtual void End(){}
 
-            virtual void always_update(){}
-            virtual void update(){}
+            virtual void AlwaysUpdate(){}
+            virtual void Update(){}
+            virtual void UnlockedUpdate(){}
 
-            virtual void always_unlocked_update(){}
-            virtual void unlocked_update(){}
-
-            virtual void render(){}
+            virtual void Render(){}
     };
 }
 

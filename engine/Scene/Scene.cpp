@@ -1,7 +1,6 @@
 #include "Scene.h"
 #include "Component.h"
 #include "Entity.h"
-#include <algorithm>
 #include <vector>
 
 namespace xse {
@@ -20,6 +19,7 @@ namespace xse {
 
     void Scene::AddComponent(Component *component) {
         Components.push_back(component);
+        m_ComponentStartQueue.push(component);
     }
 
     Entity* Scene::CreateEntity() {
@@ -29,87 +29,104 @@ namespace xse {
         Entities.push_back(entity);
         return entity;
     }
+
+    void Scene::StartComponents() {
+        while (!m_ComponentStartQueue.empty()) {
+            auto first = m_ComponentStartQueue.front();
+            m_ComponentStartQueue.pop();
+
+            if (first && !first->deleted && !first->started) {
+                first->Start();
+                first->started = true;
+            }
+        }
+    }
     
     void Scene::Update() {
-        for (Component* component : Components) {
-            component->update();
+        StartComponents();
+
+        for (Component* component : CallbackList_Update) {
+            if (!component || component->deleted || !component->enabled) continue;
+            component->Update();
         }
     }
 
     void Scene::AlwaysUpdate() {
-        for (Component* component : Components) {
-            component->always_update();
+        StartComponents();
+
+        for (Component* component : CallbackList_AlwaysUpdate) {
+            if (!component || component->deleted || !component->enabled) continue;
+            component->AlwaysUpdate();
         }
 
         FlushDeletedComponents();
         FlushDeletedEntities();
     }
-
-    void Scene::Render(double deltaTime, double framePercent) {
-        for (Component* component : Components) {
-            component->render();
-        }
-    }
     
     void Scene::UnlockedUpdate(double deltaTime) {
-        for (Component* component : Components) {
-            component->unlocked_update();
+        StartComponents();
+
+        for (Component* component : CallbackList_UnlockedUpdate) {
+            if (!component || component->deleted || !component->enabled) continue;
+            component->UnlockedUpdate();
         }
     }
     
-    void Scene::AlwaysUnlockedUpdate(double deltaTime) {
-        for (Component* component : Components) {
-            component->always_unlocked_update();
+    void Scene::Render(double deltaTime, double framePercent) {
+        for (Component* component : CallbackList_Render) {
+            if (!component || component->deleted || !component->enabled) continue;
+            component->Render();
         }
     }
+    
+    void Scene::DestroyComponent(Component *component) {
+        if (!component || component->deleted) return;
+        component->deleted = true;
 
+        m_PendingComponents.push_back(component);
+    }
+    
     void Scene::DestroyEntity(Entity* entity) {
         if (!entity || entity->deleted) return;
-
         entity->deleted = true;
-        m_AnyDeletedEntities = true;
+        
+        m_PendingEntities.push_back(entity);
+
+        for (Component* component : entity->components) {
+            if (!component->deleted) {
+                component->deleted = true;
+                m_PendingComponents.push_back(component);
+            }
+        }
+    }
+    
+    void Scene::FlushDeletedComponents() {
+        for (Component* component : m_PendingComponents) {
+            if (component->started)
+                component->End();
+
+            #define REMOVE_CALLBACKS(event) if (component->overrides_##event ) { std::erase(CallbackList_##event , component); }
+            ENUMERATE_COMPONENT_EVENTS(REMOVE_CALLBACKS)
+            #undef REMOVE_CALLBACKS
+
+            std::erase(Components, component);
+
+            if (component->entity)
+                component->entity->Remove(component);
+
+            delete component;
+        }
+
+        m_PendingComponents.clear();
     }
 
     void Scene::FlushDeletedEntities() {
-        if (!m_AnyDeletedEntities) return;
-
-        for (auto it = Entities.begin(); it != Entities.end();) {
-            Entity* entity = *it;
-
-            if (!entity->deleted) {
-                ++it;
-                continue;
-            }
-
-            for (Component* component : entity->components) {
-                std::erase(Components, component);
-            }
-
-            it = Entities.erase(it);
+        for (Entity* entity : m_PendingEntities) {
+            std::erase(Entities, entity);
 
             delete entity;
         }
 
-        m_AnyDeletedEntities = false;
-    }
-
-    void Scene::FlushDeletedComponents() {
-        for (auto it = Components.begin(); it != Components.end();) {
-            Component* component = *it;
-
-            if (!component->deleted) {
-                ++it;
-                continue;
-            }
-
-            Entity* owner = component->entity;
-            if (owner) {
-                owner->Remove(component);
-            }
-
-            it = Components.erase(it);
-
-            delete component;
-        }
+        m_PendingEntities.clear();
     }
 }

@@ -1,6 +1,5 @@
 #pragma once
 #include "SDL3/SDL_stdinc.h"
-#include <algorithm>
 #include <string>
 
 namespace xse {
@@ -13,7 +12,6 @@ namespace xse {
         bool vsync = false;
     };
 
-    //class SceneManager;
     class Director;
     class Window;
     class Event;
@@ -27,7 +25,7 @@ namespace xse {
             Director* m_Director = nullptr;
             
             bool m_IsTerminated = false;
-            float m_TimeScale = 1;
+            int m_TimeScale = 1;
 
             Uint64 m_TickFrequency = 0;
             Uint64 m_LastTime = 0;
@@ -42,8 +40,9 @@ namespace xse {
             void ProcessEvents();
             void HandleEvent(Event& event);
 
-            void AccumulateTime();
-            void ConsumeTime();
+            int64_t GetFrameTime();
+            void AccumulateTime(int64_t& deltaTime);
+            void ConsumeTime(int64_t deltaTime);
 
             void DoFixedUpdate();
             void DoRender(double deltaTime, double framePercent);
@@ -66,7 +65,7 @@ namespace xse {
             void Initialize();
             void Terminate();
 
-            void SetTimeScale(float timeScale) { this->m_TimeScale = std::max(timeScale, 0.0f); }
+            void SetTimeScale(float timeScale) { this->m_TimeScale = std::max(timeScale, 1.0f); }
             float GetTimeScale() const { return m_TimeScale; }
 
             inline Window& GetWindow() const { return *m_Window; }

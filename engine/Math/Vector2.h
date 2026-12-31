@@ -16,7 +16,7 @@ namespace xse {
             return (x * x) + (y * y);
         }
 
-        float Length() {
+        float Length() const {
             return std::sqrt(LengthSq());
         }
 

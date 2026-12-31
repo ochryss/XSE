@@ -7,7 +7,7 @@
 #include "Event/MouseEvent.h"
 #include "Event/WindowEvent.h"
 
-#include "Graphics/Renderer.h"
+#include "Renderer/Renderer.h"
 
 #include "Math/Vector2.h"
 #include "Math/Color.h"
