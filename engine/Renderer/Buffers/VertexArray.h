@@ -35,6 +35,6 @@ namespace xse {
                 m_IndexBuffer.Clear();
             }
 
-            bool Empty() const { return m_IndexBuffer.Empty(); }
+            bool Empty() const { return m_IndexBuffer.Empty() || m_VertexBuffer.Empty(); }
     };
 }

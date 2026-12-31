@@ -1,6 +1,8 @@
 #pragma once
 
 #include <SDL3/SDL.h>
+#include <numeric>
+#include <vector>
 
 #include "RendererAPI.h"
 #include "RendererConfig.h"
@@ -21,12 +23,19 @@ namespace xse {
     class Renderer {
         private:
             inline static RendererAPI* s_API = nullptr;
-            inline static RenderBatch s_Batch;
+
+            inline static std::vector<RenderBatch> s_Batches;
+            inline static size_t s_ActiveBatchCount = 0;
+
             inline static RendererState s_State;
             inline static std::vector<TextBatch> m_Texts;
         
         private:
-            static void Flush();
+            static RenderBatch& GetBatch(
+                SDL_Texture* texture,
+                size_t vertexCount,
+                size_t indexCount
+            );
 
             static Vertex MakeVertex(
                 float x, float y,
@@ -53,6 +62,9 @@ namespace xse {
 
             static void BeginFrame();
             static void EndFrame();
+
+            static void Flush();
+            static void ClearBatches();
 
             static void SetClearColor(const Color& color);
             static void SetVSync(bool enabled);
@@ -116,8 +128,17 @@ namespace xse {
             );
 
             // * DEBUG PURPOSES
-            static int VerticesCount() { return s_Batch.VerticesCount(); }
-            static int IndicesCount() { return s_Batch.IndicesCount(); }
+            static int VerticesCount() {
+                int sum = 0;
+                for (auto& i : s_Batches) sum += i.VerticesCount();
+                return sum;
+            }
+
+            static int IndicesCount() {
+                int sum = 0;
+                for (auto& i : s_Batches) sum += i.IndicesCount();
+                return sum;
+            }
             // *
 
             static const RendererState& GetState() {

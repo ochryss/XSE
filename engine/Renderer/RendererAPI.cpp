@@ -1,8 +1,9 @@
 #include "RendererAPI.h"
-#include "Buffers/IndexBuffer.h"
-#include "Buffers/VertexBuffer.h"
+#include "Math/Vector2.h"
 #include "SDL3/SDL_log.h"
 #include "SDL3/SDL_render.h"
+#include "SDL3/SDL_video.h"
+#include "Profiler/Profiler.h"
 
 namespace xse {
     bool RendererAPI::Initialize(SDL_Window* window, const RendererConfig& config) {
@@ -96,6 +97,12 @@ namespace xse {
         }
     }
 
+    Vector2i RendererAPI::WindowSize() const {
+        int x, y;
+        SDL_GetWindowSize(m_Window, &x, &y);
+        return {x, y};
+    }
+
     Vector2 RendererAPI::WindowToRender(Vector2 position) const {
         if (!m_Renderer) return {};
 
@@ -134,15 +141,14 @@ namespace xse {
 
     void RendererAPI::DrawIndexed(
         SDL_Texture* texture,
-        VertexBuffer& vertices,
-        IndexBuffer& indices
+        const VertexArray& vertexArray
     ) {
-        if (!m_Renderer || vertices.Empty() || indices.Empty()) return;
+        if (!m_Renderer || vertexArray.Empty()) return;
 
         std::vector<SDL_Vertex> sdlVertices;
-        sdlVertices.reserve(vertices.Count());
+        sdlVertices.reserve(vertexArray.GetVertexCount());
 
-        for (const Vertex& vertex : vertices.GetVertices()) {
+        for (const Vertex& vertex : vertexArray.GetVertices()) {
             SDL_Vertex result{};
 
             result.position = {
@@ -165,13 +171,15 @@ namespace xse {
             sdlVertices.push_back(result);
         }
 
+        Profiler::RecordDrawCall(vertexArray.GetVertexCount(), vertexArray.GetIndexCount());
+
         if (!SDL_RenderGeometry(
             m_Renderer,
             texture,
             sdlVertices.data(),
             static_cast<int>(sdlVertices.size()),
-            indices.GetData(),
-            static_cast<int>(indices.Count())
+            vertexArray.GetIndexBuffer().GetData(),
+            static_cast<int>(vertexArray.GetIndexCount())
         )) {
             SDL_Log("SDL_RenderGeometry: %s", SDL_GetError());
         }

@@ -1,6 +1,7 @@
 #include "Renderer.h"
 #include "Math/Color.h"
 #include "Math/Vector2.h"
+#include "RenderBatch.h"
 #include "RendererAPI.h"
 #include "SDL3/SDL_render.h"
 #include "Vertex.h"
@@ -39,7 +40,11 @@ namespace xse {
             .clearColor = config.clearColor
         };
 
-        s_Batch.Clear();
+        if (!s_State.useLogicalPresentation) {
+            s_State.logicalSize = s_API->WindowSize();
+        }
+
+        ClearBatches();
 
         return true;
     }
@@ -70,10 +75,11 @@ namespace xse {
     }
 
     void Renderer::Flush() {
-        if (!s_API) return;
+        for (size_t i = 0; i < s_ActiveBatchCount; i++) {
+            s_Batches[i].Flush(*s_API);
+        }
 
-        s_Batch.Flush(*s_API);
-        
+        ClearBatches();
         // ! REPLACE ASAP
         SDL_Renderer* native = s_API->GetNativeRenderer();
         for (TextBatch txt : m_Texts) {
@@ -93,6 +99,39 @@ namespace xse {
             s_State.clearColor.r, s_State.clearColor.g, s_State.clearColor.b, s_State.clearColor.a
         );
         m_Texts.clear();
+    }
+
+    void Renderer::ClearBatches() {
+        for (size_t i = 0; i < s_ActiveBatchCount; i++) {
+            s_Batches[i].Clear();
+        }
+
+        s_ActiveBatchCount = 0;
+    }
+
+    RenderBatch& Renderer::GetBatch(
+        SDL_Texture* texture,
+        size_t vertexCount,
+        size_t indexCount
+    ) {
+        if (s_ActiveBatchCount > 0) {
+            RenderBatch& batch = s_Batches[s_ActiveBatchCount - 1];
+
+            if (batch.GetTexture() == texture && batch.CanFit(vertexCount, indexCount)) {
+                return batch;
+            }
+        }
+
+        if (s_ActiveBatchCount >= s_Batches.size()) {
+            s_Batches.emplace_back();
+        }
+
+        RenderBatch& batch = s_Batches[s_ActiveBatchCount++];
+
+        batch.Clear();
+        batch.SetTexture(texture);
+
+        return batch;
     }
 
     Vertex Renderer::MakeVertex(
@@ -120,13 +159,14 @@ namespace xse {
         const Vertex &d
     ) {
         if (!s_API) return;
+        RenderBatch& batch = GetBatch(texture, 4, 6);
 
-        if (s_Batch.GetTexture() != texture) {
+        if (batch.GetTexture() != texture) {
             Flush();
-            s_Batch.SetTexture(texture);
+            batch.SetTexture(texture);
         }
 
-        s_Batch.AddQuad(a, b, c, d);
+        batch.AddQuad(a, b, c, d);
     }
 
     void Renderer::SetClearColor(const Color& color) {
@@ -266,6 +306,7 @@ namespace xse {
         int segments
     ) {
         if (!s_API || radius <= 0.0f || segments < 3) return;
+        RenderBatch& batch = GetBatch(nullptr, segments*3, segments*3);
 
         for (int i = 0; i < segments; ++i) {
             const float angle0 = (2.0f * PI * i) / segments;
@@ -289,8 +330,7 @@ namespace xse {
                 color
             );
 
-            s_Batch.SetTexture(nullptr);
-            s_Batch.AddTriangle(center, a, b);
+            batch.AddTriangle(center, a, b);
         }
     }
 

@@ -1,6 +1,5 @@
 #pragma once
-#include "Buffers/IndexBuffer.h"
-#include "Buffers/VertexBuffer.h"
+#include "Renderer/Buffers/VertexArray.h"
 #include "RendererConfig.h"
 #include "Math/Color.h"
 #include "Math/Vector2.h"
@@ -34,6 +33,7 @@ namespace xse {
 
             void SetVSync(bool enabled);
 
+            Vector2i WindowSize() const;
             Vector2 WindowToRender(Vector2 position) const;
             Vector2 RenderToWindow(Vector2 position) const;
 
@@ -42,8 +42,7 @@ namespace xse {
 
             void DrawIndexed(
                 SDL_Texture* texture,
-                VertexBuffer& vertices,
-                IndexBuffer& indices
+                const VertexArray& vertexArray
             );
 
             SDL_Renderer* GetNativeRenderer() const {

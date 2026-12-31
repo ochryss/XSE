@@ -1,8 +1,18 @@
 #include "RenderBatch.h"
+#include "Profiler/Profiler.h"
 
 namespace xse {
     void RenderBatch::SetTexture(SDL_Texture *texture) {
         m_Texture = texture;
+    }
+
+    bool RenderBatch::CanFit(
+        size_t vertexCount,
+        size_t indexCount
+    ) const {
+        return
+            m_VertexArray.GetVertexCount() + vertexCount <= MAX_VERTICES &&
+            m_VertexArray.GetIndexCount() + indexCount <= MAX_INDICES;
     }
 
     void RenderBatch::AddQuad(
@@ -48,9 +58,9 @@ namespace xse {
 
         renderer.DrawIndexed(
             m_Texture,
-            m_VertexArray.GetVertexBuffer(),
-            m_VertexArray.GetIndexBuffer()
+            m_VertexArray
         );
+        Profiler::RecordBatchFlush();
 
         Clear();
     }

@@ -8,10 +8,15 @@ struct SDL_Texture;
 namespace xse {
     class RenderBatch {
         private:
+            static constexpr size_t MAX_VERTICES = 65532;
+            static constexpr size_t MAX_INDICES = 98304;
+
             VertexArray m_VertexArray;
             SDL_Texture* m_Texture = nullptr;
         
         public:
+            bool CanFit(size_t vertexCount, size_t indexCount) const;
+
             void SetTexture(SDL_Texture* texture);
 
             void AddQuad(
