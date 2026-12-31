@@ -171,8 +171,6 @@ namespace xse {
             sdlVertices.push_back(result);
         }
 
-        Profiler::RecordDrawCall(vertexArray.GetVertexCount(), vertexArray.GetIndexCount());
-
         if (!SDL_RenderGeometry(
             m_Renderer,
             texture,

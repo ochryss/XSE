@@ -1,39 +1,53 @@
 #pragma once
-#include "ProfilerStats.h"
-#include <cstdint>
-
-#pragma once
-
-#include "ProfilerStats.h"
+#include "ProfilerData.h"
+#include "SDL3/SDL_stdinc.h"
 
 namespace xse {
+    struct ProfilerSnapshot {
+        // Timing (performance counter ticks)
+        ProfilerData frameTime;
+        ProfilerData updateTime;
+        ProfilerData renderTime;
+
+        // Rendering
+        ProfilerData triangles;
+    };
+
     class Profiler {
-    public:
-        static void BeginFrame();
-        static void EndFrame();
-        static void Log();
+        private:
+            static inline ProfilerSnapshot m_Snapshot;
 
-        static const ProfilerStats& GetStats();
-        static ProfilerStats& GetCurrentStats();
+            static inline Uint64 m_FrameStart = 0;
+            static inline Uint64 m_UpdateStart = 0;
+            static inline Uint64 m_RenderStart = 0;
 
-        static void RecordDrawCall(
-            uint64_t vertexCount,
-            uint64_t indexCount
-        );
+            static inline Uint64 m_SnapshotStart = 0;
+            
+            static Uint64 GetCounter();
+            static double ToMilliseconds(Uint64 value);
+            
+            static void Log();
+            
+        public:
+            static inline int m_RenderBatches = 0;
 
-        static void RecordBatchFlush();
+            static void Start();
+            static void PreUpdate();
+            static void PreRender();
+            
+            static void PostRender();
+            static void PostUpdate();
+            static void EndFrame();
 
-        static double GetMilliseconds(uint64_t ticks);
+            static void OnDrawCall(
+                uint64_t vertexCount,
+                uint64_t indexCount
+            );
 
-        static uint64_t GetCounter();
+            static void Reset();
 
-    private:
-        inline static ProfilerStats s_CurrentStats{};
-        inline static ProfilerStats s_LastStats{};
-
-        inline static uint64_t s_FrameStart = 0;
-        inline static uint64_t s_Frequency = 0;
-
-        inline static uint64_t timer = 0;
+            static const ProfilerSnapshot& GetSnapshot() {
+                return m_Snapshot;
+            }
     };
 }

@@ -1,5 +1,4 @@
 #include "RenderBatch.h"
-#include "Profiler/Profiler.h"
 
 namespace xse {
     void RenderBatch::SetTexture(SDL_Texture *texture) {
@@ -60,7 +59,6 @@ namespace xse {
             m_Texture,
             m_VertexArray
         );
-        Profiler::RecordBatchFlush();
 
         Clear();
     }

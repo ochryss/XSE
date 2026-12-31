@@ -1,73 +1,108 @@
 #include "Profiler.h"
+#include "SDL3/SDL_stdinc.h"
+#include "SDL3/SDL_timer.h"
 #include "Core/Logger.h"
-
-#include <SDL3/SDL.h>
 #include <string>
-#define log(txt) Logger::Log(Logger::Level::Info, txt)
 
 namespace xse {
-    void Profiler::Log() {
-        log(("Frame Time: " + std::to_string(s_CurrentStats.frameTime)+"ms").c_str());
-        log(("Update Time: " + std::to_string(s_CurrentStats.updateTime)+"ms").c_str());
-        log(("Render Time: " + std::to_string(s_CurrentStats.renderTime)+"ms").c_str());
-        log(("BatchFlush Time: " + std::to_string(s_CurrentStats.batchFlushTime)+"ms").c_str());
-        log("");
-        log(("Draw Calls: " + std::to_string(s_CurrentStats.drawCalls)).c_str());
-        log(("Batch Flushes: " + std::to_string(s_CurrentStats.batchFlushes)).c_str());
-        log((std::to_string(s_CurrentStats.vertices) + " vertices" + " | " + std::to_string(s_CurrentStats.indices) + " indices").c_str());
-        log((std::to_string(s_CurrentStats.triangles) + " triangles").c_str());
-        log("-------------------------------------");
-    }
+    const Uint64 LOG_INTERVAL = 5'000; // How frequent profiler will log its snapshot (in milliseconds)
 
-    uint64_t Profiler::GetCounter() {
+    Uint64 Profiler::GetCounter() {
         return SDL_GetPerformanceCounter();
     }
-
-    double Profiler::GetMilliseconds(uint64_t ticks) {
-        if (s_Frequency == 0)
-            s_Frequency = SDL_GetPerformanceFrequency();
-
-        return (static_cast<double>(ticks) / s_Frequency) * 1000.0;
+    
+    double Profiler::ToMilliseconds(Uint64 value) {
+        return ((double)value / SDL_GetPerformanceFrequency())
+            * 1000.0;
     }
 
-    void Profiler::BeginFrame() {
-        s_CurrentStats = {};
-        s_FrameStart = GetCounter();
+    void Profiler::Log() {
+        Logger::Log("Frame Time: " +
+            std::to_string(ToMilliseconds(m_Snapshot.frameTime.GetAverage())) + "ms (avg), " +
+            std::to_string(ToMilliseconds(m_Snapshot.frameTime.minimum)) + "ms (min), " +
+            std::to_string(ToMilliseconds(m_Snapshot.frameTime.maximum)) + "ms (max)"
+        );
+
+        Logger::Log("Update Time: " +
+            std::to_string(ToMilliseconds(m_Snapshot.updateTime.GetAverage())) + "ms (avg), " +
+            std::to_string(ToMilliseconds(m_Snapshot.updateTime.minimum)) + "ms (min)" +
+            std::to_string(ToMilliseconds(m_Snapshot.updateTime.maximum)) + "ms (max)"
+        );
+
+        Logger::Log("Render Time: " +
+            std::to_string(ToMilliseconds(m_Snapshot.renderTime.GetAverage())) + "ms (avg), " +
+            std::to_string(ToMilliseconds(m_Snapshot.renderTime.minimum)) + "ms (min)" +
+            std::to_string(ToMilliseconds(m_Snapshot.renderTime.maximum)) + "ms (max)"
+        );
+
+        Logger::Log("---------------------");
+
+        Logger::Log("Render Batches: " + std::to_string(m_RenderBatches));
+
+        Logger::Log("Triangles: " +
+            std::to_string(m_Snapshot.triangles.GetAverage()) + " (avg), " +
+            std::to_string(m_Snapshot.triangles.minimum) + " (min)" +
+            std::to_string(m_Snapshot.triangles.maximum) + " (max)"
+        );
+
+        Logger::Log("---------------------");
+
+        Reset();
+    }
+
+    // Start
+    void Profiler::Start() {
+        if (m_SnapshotStart == 0)
+            Reset();
+
+        m_FrameStart = GetCounter();
+    };
+
+    void Profiler::PreUpdate() {
+        m_UpdateStart = GetCounter();
+    }
+
+    void Profiler::PreRender() {
+        m_RenderStart = GetCounter();
+    }
+
+    // End
+    void Profiler::PostRender() {
+        m_Snapshot.renderTime.Insert(
+            GetCounter() - m_RenderStart
+        );
+    }
+
+    void Profiler::PostUpdate() {
+        m_Snapshot.updateTime.Insert(
+            GetCounter() - m_UpdateStart
+        );
     }
 
     void Profiler::EndFrame() {
-        const uint64_t elapsed = GetCounter() - s_FrameStart;
+        m_Snapshot.frameTime.Insert(
+            GetCounter() - m_FrameStart
+        );
 
-        s_CurrentStats.frameTime = GetMilliseconds(elapsed);
-
-        timer += GetMilliseconds(elapsed);
-        if (timer >= 5'000) {
+        if (ToMilliseconds(GetCounter()) - ToMilliseconds(m_SnapshotStart) > LOG_INTERVAL)
             Log();
-            timer = 0;
-        }
-
-        s_LastStats = s_CurrentStats;
     }
 
-    const ProfilerStats& Profiler::GetStats() {
-        return s_LastStats;
-    }
-
-    ProfilerStats& Profiler::GetCurrentStats() {
-        return s_CurrentStats;
-    }
-
-    void Profiler::RecordDrawCall(
+    void Profiler::OnDrawCall(
         uint64_t vertexCount,
         uint64_t indexCount
     ) {
-        s_CurrentStats.drawCalls++;
-        s_CurrentStats.vertices += vertexCount;
-        s_CurrentStats.indices += indexCount;
-        s_CurrentStats.triangles += indexCount / 3;
+        m_Snapshot.triangles.Insert(indexCount / 3);
     }
 
-    void Profiler::RecordBatchFlush() {
-        s_CurrentStats.batchFlushes++;
+    void Profiler::Reset() {
+        m_Snapshot = {};
+        m_SnapshotStart = GetCounter();
+
+        m_FrameStart = 0;
+        m_UpdateStart = 0;
+        m_RenderStart = 0;
+
+        m_RenderBatches = 0;
     }
 }

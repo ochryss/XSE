@@ -1,11 +1,8 @@
 #include "BenchmarkComponent.h"
-#include "Core/Application.h"
-#include "Core/Logger.h"
 #include "Input/Input.h"
 #include "Input/InputType.h"
 #include "Renderer/Renderer.h"
 #include "Math/Vector2.h"
-#include <string>
 
 namespace game {
     BenchmarkComponent::~BenchmarkComponent() = default;

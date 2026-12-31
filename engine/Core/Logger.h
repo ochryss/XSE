@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <string>
 
 namespace xse {
     class Logger {
@@ -26,6 +27,8 @@ namespace xse {
 
             static void Log(Level level, const char* prefix, const char* message);
             static void Log(Level level, const char* message);
+            // ! Stupid shit
+            static void Log(const std::string message);
 
             static void SetLevel(Level level);
             static Level GetLevel();

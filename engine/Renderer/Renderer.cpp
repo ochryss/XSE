@@ -1,6 +1,7 @@
 #include "Renderer.h"
 #include "Math/Color.h"
 #include "Math/Vector2.h"
+#include "Profiler/Profiler.h"
 #include "RenderBatch.h"
 #include "RendererAPI.h"
 #include "SDL3/SDL_render.h"
@@ -63,7 +64,6 @@ namespace xse {
     void Renderer::BeginFrame() {
         if (!s_API) return;
 
-        Flush();
         s_API->Clear();
     }
 
@@ -75,6 +75,8 @@ namespace xse {
     }
 
     void Renderer::Flush() {
+        Profiler::OnDrawCall(VerticesCount(), IndicesCount());
+
         for (size_t i = 0; i < s_ActiveBatchCount; i++) {
             s_Batches[i].Flush(*s_API);
         }
@@ -130,6 +132,7 @@ namespace xse {
 
         batch.Clear();
         batch.SetTexture(texture);
+        Profiler::m_RenderBatches++;
 
         return batch;
     }

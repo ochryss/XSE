@@ -11,7 +11,6 @@
 #include "Benchmark/DebugComponent.h"
 #include <cassert>
 #include <string>
-#include <vector>
 using namespace xse;
 
 namespace game {
@@ -19,9 +18,9 @@ namespace game {
         public:
             Scene* benchmarkScene;
             BenchmarkSystem System{{
-                .initialAmount = 10'000,
-                .linearIncrement = 0,
-                .maximumAmount = 500'000
+                .initialAmount = 0,
+                .linearIncrement = 300,
+                .maximumAmount = 200'000
             }};
 
         public:

@@ -1,5 +1,6 @@
 #include "Logger.h"
 #include <iostream>
+#include <string>
 
 namespace xse {
     Logger::Level Logger::level = Logger::Level::Trace;
@@ -25,6 +26,10 @@ namespace xse {
             std::cout << LevelToString(level) << ": ";
             std::cout << message << std::endl;
         }
+    }
+
+    void Logger::Log(const std::string message) {
+        return Logger::Log(Level::Info, message.c_str());
     }
 
     void Logger::SetLevel(Logger::Level level) {

@@ -1,6 +1,5 @@
 #include "Application.h"
 #include "Profiler/Profiler.h"
-#include "Core/Logger.h"
 #include "SDL3/SDL_timer.h"
 #include "Window.h"
 #include "Renderer/Renderer.h"
@@ -8,7 +7,6 @@
 #include "Event/Event.h"
 #include "Math/Math.h"
 #include <cstdint>
-#include <string>
 
 #include "Scene/Director.h"
 
@@ -59,7 +57,7 @@ namespace xse {
         OnInitialization();
 
         while (!m_IsTerminated) {
-            Profiler::BeginFrame();
+            Profiler::Start();
             Input::BeginFrame();
             m_Window->ProcessEvents();
 
@@ -72,6 +70,7 @@ namespace xse {
             double framePercent = (double)m_UpdateAccumulator / m_DesiredFrametime;
             
             DoRender(deltaTimeSeconds, framePercent);
+            Profiler::EndFrame();
         }
     }
 
@@ -112,17 +111,21 @@ namespace xse {
 
     void Application::DoFixedUpdate() {
         OnUpdate();
+
+        Profiler::PreUpdate();
         m_Director->Update();
+        Profiler::PostUpdate();
     }
 
     void Application::DoRender(double deltaTime, double framePercent) {
         Renderer::BeginFrame();
-
         OnRender(deltaTime);
+
+        Profiler::PreRender();
         m_Director->Render(deltaTime, framePercent);
+        Profiler::PostRender();
 
         Renderer::EndFrame();
-        Profiler::EndFrame();
     }
     
     void Application::DoUnlockedUpdate(double deltaTime) {

@@ -1,8 +1,8 @@
 #pragma once
-
 #include "Buffers/VertexArray.h"
 #include "RendererAPI.h"
 #include "Vertex.h"
+
 struct SDL_Texture;
 
 namespace xse {
