@@ -1,7 +1,5 @@
 #pragma once
 #include "SDL3/SDL_stdinc.h"
-#include <algorithm>
-#include <cstdint>
 #include <string>
 
 namespace xse {
@@ -67,7 +65,7 @@ namespace xse {
             void Initialize();
             void Terminate();
 
-            void SetTimeScale(float timeScale) { this->m_TimeScale = std::max(timeScale, 0.0f); }
+            void SetTimeScale(float timeScale) { this->m_TimeScale = std::max(timeScale, 1.0f); }
             float GetTimeScale() const { return m_TimeScale; }
 
             inline Window& GetWindow() const { return *m_Window; }

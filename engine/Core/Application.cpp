@@ -1,5 +1,5 @@
 #include "Application.h"
-#include "Core/Application.h"
+#include "Profiler/Profiler.h"
 #include "Core/Logger.h"
 #include "SDL3/SDL_timer.h"
 #include "Window.h"
@@ -59,7 +59,7 @@ namespace xse {
         OnInitialization();
 
         while (!m_IsTerminated) {
-            Logger::Log(Logger::Level::Info, "-----------------------------------------");
+            Profiler::BeginFrame();
             Input::BeginFrame();
             m_Window->ProcessEvents();
 
@@ -95,7 +95,6 @@ namespace xse {
     }
 
     void Application::ConsumeTime(int64_t deltaTime) {
-        const uint64_t beforeUpdateLoop = SDL_GetPerformanceCounter();
         int64_t consumedDT = deltaTime;
 
         while (m_UpdateAccumulator >= m_DesiredFrametime) {
@@ -109,10 +108,6 @@ namespace xse {
         }
         
         if (consumedDT > 0) DoUnlockedUpdate((double)consumedDT / m_TickFrequency);
-        
-        const uint64_t afterUpdateLoop = SDL_GetPerformanceCounter();
-        float deltaUpdateLoop = ((double)(afterUpdateLoop - beforeUpdateLoop) / m_TickFrequency);
-        Logger::Log(Logger::Level::Info, ("Took " + std::to_string(deltaUpdateLoop) + "s to update;").c_str());
     }
 
     void Application::DoFixedUpdate() {
@@ -121,19 +116,13 @@ namespace xse {
     }
 
     void Application::DoRender(double deltaTime, double framePercent) {
-        const uint64_t beforeRender = SDL_GetPerformanceCounter();
-
         Renderer::BeginFrame();
 
         OnRender(deltaTime);
         m_Director->Render(deltaTime, framePercent);
 
         Renderer::EndFrame();
-
-        // * Logging
-        const uint64_t afterRender = SDL_GetPerformanceCounter();
-        float deltaRender = ((double)(afterRender - beforeRender) / m_TickFrequency);
-        Logger::Log(Logger::Level::Info, ("Took " + std::to_string(deltaRender) + "s to render; | ( Total: " + std::to_string(deltaTime) +"s )").c_str());
+        Profiler::EndFrame();
     }
     
     void Application::DoUnlockedUpdate(double deltaTime) {

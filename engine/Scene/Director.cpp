@@ -75,11 +75,8 @@ namespace xse {
 
         for (int i = 0; i<m_Scenes.size(); i++) {
             auto& scene = m_Scenes[i];
-            if (!scene->deleted) {
-                scene->AlwaysUnlockedUpdate(deltaTime_);
-                if (!scene->paused) {
-                    scene->UnlockedUpdate(deltaTime_);
-                }
+            if (!scene->deleted && !scene->paused) {
+                scene->UnlockedUpdate(deltaTime_);
             }
         }
     }
@@ -94,7 +91,7 @@ namespace xse {
         });
 
         for (Scene* scene : m_Scenes) {
-            if (!scene->hidden) {
+            if (!scene->deleted && !scene->hidden) {
                 scene->Render(deltaTime, framePercent);
             }
         }
