@@ -1,8 +1,6 @@
 #include "Scene.h"
 #include "Component.h"
 #include "Entity.h"
-#include <algorithm>
-#include <iterator>
 #include <vector>
 
 namespace xse {

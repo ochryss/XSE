@@ -25,13 +25,13 @@ namespace xse {
 
         Logger::Log("Update Time: " +
             std::to_string(ToMilliseconds(m_Snapshot.updateTime.GetAverage())) + "ms (avg), " +
-            std::to_string(ToMilliseconds(m_Snapshot.updateTime.minimum)) + "ms (min)" +
+            std::to_string(ToMilliseconds(m_Snapshot.updateTime.minimum)) + "ms (min)," +
             std::to_string(ToMilliseconds(m_Snapshot.updateTime.maximum)) + "ms (max)"
         );
 
         Logger::Log("Render Time: " +
             std::to_string(ToMilliseconds(m_Snapshot.renderTime.GetAverage())) + "ms (avg), " +
-            std::to_string(ToMilliseconds(m_Snapshot.renderTime.minimum)) + "ms (min)" +
+            std::to_string(ToMilliseconds(m_Snapshot.renderTime.minimum)) + "ms (min)," +
             std::to_string(ToMilliseconds(m_Snapshot.renderTime.maximum)) + "ms (max)"
         );
 
@@ -41,7 +41,7 @@ namespace xse {
 
         Logger::Log("Triangles: " +
             std::to_string(m_Snapshot.triangles.GetAverage()) + " (avg), " +
-            std::to_string(m_Snapshot.triangles.minimum) + " (min)" +
+            std::to_string(m_Snapshot.triangles.minimum) + " (min)," +
             std::to_string(m_Snapshot.triangles.maximum) + " (max)"
         );
 
