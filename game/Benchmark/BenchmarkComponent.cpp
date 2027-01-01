@@ -17,6 +17,12 @@ namespace game {
     
     void BenchmarkComponent::Update() {
         if (xse::Input::IsKeyPressed(xse::KeyCode::Delete)) return Destroy();
+        if (xse::Input::IsKeyPressed(xse::KeyCode::Insert)) {
+            if (scene) {
+                scene->deleted = true;
+            }
+            return;
+        };
         if (++m_Lifetime > m_MaxLifetime+m_StartLifetime) return Destroy();
         if (m_Lifetime < m_StartLifetime) return;
 

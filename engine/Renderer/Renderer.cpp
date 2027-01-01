@@ -132,7 +132,7 @@ namespace xse {
 
         batch.Clear();
         batch.SetTexture(texture);
-        Profiler::m_RenderBatches++;
+        Profiler::m_RenderBatches = s_ActiveBatchCount;
 
         return batch;
     }
