@@ -10,6 +10,17 @@ namespace xse {
     }
 
     Scene::~Scene() {
+        for (Component* component : Components) {
+            if (component && !component->deleted) {
+                component->End();
+                component->deleted = true;
+            }
+        }
+
+        for (Component* component : Components) {
+            delete component;
+        }
+
         for (Entity* entity : Entities) {
             delete entity;
         }
@@ -41,21 +52,24 @@ namespace xse {
             }
         }
     }
+
+    #define DispatchEvent(event) \
+        for (Component* component : CallbackList_##event) { \
+            if (!component->started || component->deleted || !component->enabled) continue; \
+            component->event(); \
+        } \
     
     void Scene::Update() {
         StartComponents();
 
-        for (Component* component : CallbackList_Update) {
-            if (!component || !component->started || component->deleted || !component->enabled) continue;
-            component->Update();
-        }
+        DispatchEvent(Update)
     }
 
     void Scene::AlwaysUpdate() {
         StartComponents();
 
         for (Component* component : CallbackList_AlwaysUpdate) {
-            if (!component || !component->started || component->deleted || !component->enabled) continue;
+            if (!component->started || component->deleted) continue;
             component->AlwaysUpdate();
         }
 
@@ -66,17 +80,11 @@ namespace xse {
     void Scene::UnlockedUpdate(double deltaTime) {
         StartComponents();
 
-        for (Component* component : CallbackList_UnlockedUpdate) {
-            if (!component || component->deleted || !component->enabled) continue;
-            component->UnlockedUpdate();
-        }
+        DispatchEvent(UnlockedUpdate);
     }
     
     void Scene::Render(double deltaTime, double framePercent) {
-        for (Component* component : CallbackList_Render) {
-            if (!component || !component->started || component->deleted || !component->enabled) continue;
-            component->Render();
-        }
+        DispatchEvent(Render);
     }
     
     void Scene::DestroyComponent(Component *component) {
